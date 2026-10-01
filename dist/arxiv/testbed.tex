@@ -21,13 +21,12 @@ constraints on the same axis, so no task is self-contradictory by construction. 
 additionally held apart from the lexical axes, since requiring an English keyword inside a
 Spanish answer is not a meaningful instruction.
 
-\paragraph{List format is a property of the testbed, not a constraint.} Every prompt asks
-for a bulleted list. This is forced rather than chosen. The rewind policies of
-\S\ref{sec:policies} are undefined without line boundaries, and in an earlier iteration
-without this requirement \texttt{rewind-line} kept nothing at all on 40\% of prose responses,
-silently degenerating into an unmerged restart. Fixing the format makes the rewind family
-well defined at the cost of narrowing the response space; the Limitations section states the
-consequence.
+\paragraph{List format.} Every prompt asks for a bulleted list. This requirement is imposed
+by the design rather than chosen freely. The rewind policies of \S\ref{sec:policies} are
+undefined without line boundaries, and in an earlier iteration without this requirement
+\texttt{rewind-line} kept nothing at all on 40\% of prose responses, silently degenerating
+into an unmerged restart. Fixing the format makes the rewind family well defined at the cost
+of narrowing the response space; the Limitations section states the consequence.
 
 \paragraph{Word limits carry headroom.} A task requiring ``exactly 3 items'' and ``at most
 36 words'' would become unsatisfiable the instant a revision asked for 5 items, and the
@@ -45,15 +44,15 @@ utterance (``Wait, actually: give exactly 5 items\ldots'').
 \paragraph{The interruption point.} We generate the uninterrupted response once per task,
 then cut it at 25\%, 50\% and 75\% of its length. The prefix up to the cut is the text the
 user is deemed to have already seen. Cutting is by whitespace word rather than by model
-token: Ollama exposes no tokenizer endpoint, and shipping a second tokenizer risks
-disagreeing with the served weights. The approximation is deterministic and differs from true
-tokens by a small constant factor.
+token: the serving stack (Ollama, \S\ref{sec:models}) exposes no tokeniser endpoint, and
+bundling a second tokeniser risks disagreement with the served weights. The approximation is
+deterministic and differs from true tokens by a small constant factor.
 
 \subsection{Scoring}
 \label{sec:metrics}
 
-\paragraph{Two texts, two verdicts.} After an interruption there are two candidate objects
-to score, and the distinction is the paper's central methodological point
+\paragraph{Effective response and last turn.} After an interruption there are two candidate
+objects to score, and the distinction is the paper's central methodological point
 (\S\ref{sec:accounting}). The effective response is everything the user received: the
 surviving prefix concatenated with whatever the model generated next. The last turn is only
 the newly generated text. Every row is scored both ways.
@@ -62,10 +61,11 @@ the newly generated text. Every row is scored both ways.
 inertia, meaning the update was ignored while pre-existing constraints hold; displacement,
 meaning the update was applied but a pre-existing constraint broke; or both.
 
-\paragraph{Retraction.} A retracted constraint becomes a don't-care and all others must
-hold. Withdrawing a requirement cannot itself be failed, so for retraction the update is
-vacuously satisfied and only pass and displacement are reachable. Whether the model went on
-honouring the dropped rule anyway is recorded separately as informative but not a failure.
+\paragraph{Retraction.} A retracted constraint is no longer checked, and all other
+constraints must hold. Withdrawing a requirement cannot itself be failed, so for retraction
+the update is vacuously satisfied and only pass and displacement are reachable. Whether the
+model went on honouring the dropped rule anyway is recorded separately as informative but not
+a failure.
 
 \paragraph{No model judge.} Every constraint is checked by code. This is not only a matter
 of cost: a judge model evaluating an interrupted response would be subject to the same
@@ -73,13 +73,15 @@ confusion the study is about, and would be least reliable exactly where the phen
 strongest.
 
 \subsection{Models and generation}
+\label{sec:models}
 
-We evaluate \texttt{qwen2.5:7b-instruct} and \texttt{llama3.1:8b-instruct}, both
-\mbox{4-bit} quantized (Q4\_K\_M), served by Ollama 0.34.2 on a single consumer GPU
-(RTX 4060 Laptop, 8\,GB), with \texttt{qwen2.5:1.5b-instruct} as a small-model baseline.
-Decoding is greedy with a fixed seed. Generation is capped at 300 new tokens for qwen and 600
-for llama; the llama cap was raised after it truncated 4.0\% of responses at 300, while qwen
-reached the lower cap on 0.1\% of rows.
+We evaluate \texttt{qwen2.5:7b-instruct} and \texttt{llama3.1:8b-instruct} (hereafter
+qwen2.5:7b and llama3.1:8b, or qwen and llama where unambiguous), both \mbox{4-bit}
+quantised (Q4\_K\_M), served by Ollama 0.34.2 on a single consumer GPU (RTX 4060 Laptop,
+8\,GB), with \texttt{qwen2.5:1.5b-instruct} (hereafter qwen2.5:1.5b), quantised the same way,
+as a small-model baseline. Decoding is greedy with a fixed seed. Generation is capped at 300
+new tokens for qwen and 600 for llama; the llama cap was raised after it truncated 4.0\% of
+responses at 300, while qwen reached the lower cap on 0.1\% of rows.
 
 \paragraph{Grid.} Per model, 300 tasks $\times$ (1 base $+$ 3 interruption types $\times$ 3
 cut points $\times$ 7 policies) $= 19{,}200$ distinct cells. The runs produce 19{,}500
@@ -88,13 +90,13 @@ run and was executed as a second pass, which regenerates the 300 base responses:
 $16{,}500 + 3{,}000$. Within a pass, a base response is generated once per task and reused
 across every cut, type and policy.
 
-The 300 duplicate base generations are not redundant bookkeeping, and we flag them because
-they have a consequence. Generation is not bit-reproducible across sessions
-(\S\ref{sec:instrument}), so the two passes disagree on a handful of base verdicts, 250
-against 245 of 300 on qwen2.5:7b. Whichever file defined the base-pass restriction would
-therefore set the analysis population. We define it from the main pass only, once, and the
-analysis script asserts it. Taking base rows from whichever file happened to load last is a
-defect we found and corrected rather than a hypothetical.
+The 300 duplicate base generations have a consequence for the analysis population.
+Generation is not bit-reproducible across sessions (\S\ref{sec:instrument}), so the two
+passes disagree on a handful of base verdicts, 250 against 245 of 300 on qwen2.5:7b.
+Whichever file defined the base-pass restriction would therefore set the analysis population.
+We define it from the main pass only, once, and the analysis script asserts it. An earlier
+version of the analysis took base rows from whichever file was loaded last; this defect was
+identified and corrected.
 
 \subsection{Instrument checks}
 \label{sec:instrument}
@@ -106,13 +108,13 @@ corrupted results silently.
 prefix as an assistant turn. We verified that the server continues such a turn rather than
 closing it and starting fresh.
 
-\paragraph{Prompt reconstruction.} Compute cost is computed by tokenising the reconstructed
-prompt against the served GGUF vocabulary, rather than reading the server's own
-\texttt{prompt\_eval\_count}, which nets out whatever its prefix cache happened to hold and
-so varies with what ran before. Reconstructing the chat template by hand initially came out
-21 tokens short on every qwen row, a constant offset traced to a default system prompt
-injected from the model file. With it included the reconstruction matches the server exactly
-on 240/240 qwen rows and 190/190 llama rows.
+\paragraph{Prompt reconstruction.} Prompt cost is obtained by tokenising the reconstructed
+prompt against the vocabulary of the served model file (GGUF format), rather than by reading
+the server's own \texttt{prompt\_eval\_count}, which nets out whatever its prefix cache
+happened to hold and so varies with what ran before. An initial hand reconstruction of the
+chat template was 21 tokens short on every qwen row, a constant offset traced to a default
+system prompt injected from the model file. With it included the reconstruction matches the
+server exactly on 240/240 qwen rows and 190/190 llama rows.
 
 \paragraph{Raw-prompt agreement.} \texttt{continue-inline} bypasses the chat API and sends a
 hand-built prompt, which must reproduce the chat API's own rendering exactly up to the splice
@@ -133,12 +135,12 @@ runs reported here pass at 100.00\%.
 
 \subsection{Verifier validation}
 
-Rule-based scoring is only as good as the rules. We drew 50 effective responses stratified
-over policy and failure label, hid the policy and the rule-based verdict, and had them
-labelled against a rubric stating exactly what each verifier checks. Agreement was 49/50
-(98.0\%); post-stratified to population cell frequencies, 99.7\%.
+The validity of rule-based scoring depends on the correctness of the rules. We drew 50
+effective responses stratified over policy and failure label, hid the policy and the
+rule-based verdict, and had them labelled against a rubric stating exactly what each verifier
+checks. Agreement was 49/50 (98.0\%); post-stratified to population cell frequencies, 99.7\%.
 
-The single disagreement was a verifier defect rather than a labelling slip. Correct German
+The single disagreement was a verifier defect rather than a labelling error. Correct German
 output was scored as not German because the German function word \emph{an} is also the
 English indefinite article: the two languages tied on stopword ratio and the tie was broken
 alphabetically. The word lists were expanded and exact ties now return no verdict; three
@@ -149,7 +151,6 @@ We report the pre-fix figure of 49/50. Under the corrected verifier the disagree
 and agreement is 50/50, but quoting that would be circular, since it scores agreement against
 the verifier the disagreement itself produced.
 
-What this establishes is narrower than it may appear, and the Limitations section states it:
-the verifiers implement the constraint semantics as specified. It is not a measure of
-agreement with an unguided human reading, and the gap between the two is reported separately
-(\S\ref{sec:marker}).
+What this validation establishes is narrower than it may appear: the verifiers implement the
+constraint semantics as specified. It is not a measure of agreement with an unguided human
+reading, and the gap between the two is reported separately (\S\ref{sec:marker}).

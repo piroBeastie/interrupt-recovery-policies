@@ -930,6 +930,61 @@ def main(argv=None):
               "   uncapped pass {:.1f}% vs ceiling {:.1f}%".format(
                   worst, 100 * wc / wn, pr(wu), pr(ceil_u)))
 
+    # ------------------------------------------------- C1: restart pair, PAIRED bootstrap
+    # The paper previously called the restart pair "statistically indistinguishable" on the
+    # strength of overlapping MARGINAL intervals -- the exact comparison Sec. 5.3 says is
+    # wrong when both policies are applied to the same tasks. This is the paired test.
+    print()
+    print("### restart pair paired bootstrap: restart-with-trace minus restart-merged (effective)")
+    print("  {:<14}{:>28}{:>8}".format("model", "difference [95% CI]", "tasks"))
+    for name, rows in store.items():
+        r = paired_diff(rows, "restart-with-trace", CEILING, "passed")
+        if not r:
+            continue
+        obs, lo, hi, nt = r
+        print("  {:<14}{:>28}{:>8}{}".format(
+            name, "{:+.1f} [{:+.1f}, {:+.1f}]".format(obs, lo, hi), nt,
+            "" if lo <= 0 <= hi else "  *"))
+    print("  * = interval excludes zero")
+
+    # ------------------------------------------------- C2: bands with continue-inline removed
+    # "Partial retraction is no better than none" holds in the pooled bands only because
+    # continue-inline sits in the f = 0 band: it retracts nothing and passes well. Removing it
+    # reverses the ordering, so the sensitivity has to be reported rather than assumed away.
+    print()
+    print("### retraction bands EXCLUDING continue-inline (sensitivity on the f=0 band)")
+    print("  {:<14}{:<24}{:>8}{:>9}".format("model", "band", "n", "pass"))
+    for name, rows in store.items():
+        noinline = [r for r in rows if r["policy"] != "continue-inline"]
+        bd = bands(noinline)
+        for k, v in bd.items():
+            if not v:
+                continue
+            print("  {:<14}{:<24}{:>8}{:>8.1f}%".format(name, k, len(v), rate(v, "passed")))
+
+    # ------------------------------------- C3: instruction vs splice, measured by prefix echo
+    # The duplication measure is undefined wherever no item count exists, i.e. across the
+    # whole prose stratum, so the instruction-versus-splice comparison needs a quantity
+    # defined on both strata. Prefix echo is.
+    print()
+    print("### instruction vs splice position, by prefix echo")
+    print("    share = (echo_turn - echo_instructed) / (echo_turn - echo_inline)")
+    from .echo import row_echo as _row_echo
+    _unit = "clause" if STRATUM == "prose" else "item"
+    print("  {:<14}{:>12}{:>14}{:>12}{:>10}".format(
+        "model", "echo_turn", "echo_instr", "echo_inline", "share"))
+    for name, rows in store.items():
+        def _mean_echo(pol):
+            cell = [r for r in rows if r["policy"] == pol]
+            vals = [a for a, _ in (_row_echo(r, _unit) for r in cell) if a is not None]
+            return sum(vals) / len(vals) if vals else float("nan")
+        t = _mean_echo("continue-turn")
+        i = _mean_echo("continue-instructed")
+        n = _mean_echo("continue-inline")
+        denom = t - n
+        share = (100 * (t - i) / denom) if denom else float("nan")
+        print("  {:<14}{:>12.3f}{:>14.3f}{:>12.3f}{:>9.0f}%".format(name, t, i, n, share))
+
     # ------------------------------------------------- instruction vs splice on duplication
     print()
     print("### duplication reduction: instruction vs splice position (f = 0 only)")

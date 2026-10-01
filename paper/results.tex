@@ -2,17 +2,17 @@
 \label{sec:results}
 
 Hypotheses H0 to H5 were registered before any analysis of these data, with a timestamped
-record. Of the six, H2 and H4 are supported, H5 is partially supported, and H0, H1 and H3 are
-not supported. We report the three failures as failures.
+record; the labels are ordinal, and H0 is not a null hypothesis. H4 was registered on 20 September 2026 at 19:49, as part of the revised hypothesis set, having been carried over from the superseded set recorded at 18:57 the same evening; the \texttt{continue-inline} pass was decided at the same time and run the following afternoon, so the hypothesis predates the data it is tested on. Of the
+six, H2 and H4 are supported, H5 is partially supported, and H0, H1 and H3 are not supported.
 
 Unless stated otherwise, figures are restricted to tasks whose uninterrupted response
 satisfied all three original constraints: 250/300 (83.3\%) for qwen2.5:7b and 175/300
 (58.3\%) for llama3.1:8b. A task the model cannot do without interruption says nothing about
 any recovery policy. Full-set numbers are in Appendix~\ref{sec:appendix-fullset}. Confidence
-intervals are percentile bootstrap, resampled over tasks rather than rows, since the seven
-policies applied to one task share its difficulty.
+intervals are percentile bootstrap intervals, resampled over tasks rather than rows, since
+the seven policies applied to one task share its difficulty.
 
-\subsection{Two gap measures, kept distinct}
+\subsection{Two gap measures}
 \label{sec:accounting}
 
 The paper turns on a distinction that is easy to blur, so we name both quantities:
@@ -25,14 +25,17 @@ The paper turns on a distinction that is easy to blur, so we name both quantitie
 $\Delta_{\mathrm{acc}}$ compares one policy under two accounting rules: it measures how much
 scoring only the last turn flatters that policy. $\Delta_{\mathrm{ceil}}$ compares two
 policies under one rule: it measures how far below the ceiling $\pi^{*}$ a policy sits. They
-have different zero points and answer different questions, and we never call both of them
+have different zero points and answer different questions, and we refer to neither simply as
 ``the gap''.
 
-\paragraph{The ceiling is a pair.} \texttt{restart-merged} and \texttt{restart-with-trace}
-are statistically indistinguishable and jointly define the ceiling. We do not rank them
-against each other anywhere: their order reverses between the restricted and full sets, so
-any claim that one beats the other is falsified by our own appendix. \texttt{restart-merged}
-is used as the numerical reference.
+\paragraph{The ceiling.} \texttt{restart-merged} is the numerical reference $\pi^{*}$
+throughout. On qwen \texttt{restart-with-trace} is within half a point of it (paired
+difference over tasks, \texttt{restart-with-trace} minus \texttt{restart-merged}, $+0.4$
+[$-1.9$, $+2.9$]), and the two are treated as jointly defining the ceiling there; on llama
+\texttt{restart-merged} is ahead by 4.1 points ($-4.1$ [$-7.7$, $-0.7$]), and on the
+small-model baseline by 11.5 (\S\ref{sec:smallmodel}). On qwen the order of the two also
+reverses between the restricted and full sets (Appendix~\ref{sec:appendix-fullset}), which is
+a further reason not to rank them there.
 
 \subsection{Main result}
 \label{sec:main}
@@ -41,9 +44,9 @@ is used as the numerical reference.
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_pareto.pdf}
 \caption{Correctness against user-visible cost, on the base-passing population. The two
-restart policies buy their accuracy by retracting everything already shown; the continue
-family retracts nothing and pays for it in correctness. \texttt{continue-inline} is the only
-policy that is cheap on both axes and still materially better than \texttt{continue-turn}.
+restart policies attain their accuracy by retracting all text already shown; the continue
+family retracts nothing and has the lowest correctness. \texttt{continue-inline} is the only
+policy that retracts nothing and is still materially better than \texttt{continue-turn}.
 Bars are task-clustered bootstrap 95\% CIs.}
 \label{fig:pareto}
 \end{figure*}
@@ -81,20 +84,21 @@ when the prefix is discarded, the effective response is the last turn.}
 
 Table~\ref{tab:main} contains the paper's central observation. Scored on the last turn
 alone, \texttt{continue-turn} sits 3.8 points below the ceiling on qwen and above it on
-llama. Scored on what the user actually received, it sits 57.4 and 63.9 points below.
+llama. Scored on what the user received, it sits 57.4 and 63.9 points below.
 
 Figure~\ref{fig:pareto} plots the trade-off directly. Every continue and rewind policy sits
 below the ceiling on both models, but the ordering is not identical. On qwen2.5:7b
 \texttt{rewind-half} (61.8\%) outscores \texttt{continue-inline} (52.0\%), while on
 llama3.1:8b \texttt{continue-inline} (46.1\%) outscores \texttt{rewind-half} (44.6\%). Among
-the policies we rank, those two are the only ones that swap. llama is uniformly harder: its
-lower base-pass rate (58.3\% against 83.3\%) and larger accounting gaps both reflect this.
+the policies we rank, those two are the only ones that swap. The llama3.1:8b model is
+uniformly weaker on this task set: its lower base-pass rate (58.3\% against 83.3\%) and its
+larger accounting gaps both reflect this.
 
-\subsection{H0: the ranking does not reverse}
+\subsection{H0: ranking reversal under the two accounting rules}
 \label{sec:h0}
 
 H0 predicted that the accounting rule reverses the ranking of policies. On llama the point
-estimates do flip, with \texttt{restart-merged} leading on the effective response and
+estimates do reverse, with \texttt{restart-merged} leading on the effective response and
 \texttt{continue-turn} on the last turn, but comparing marginal intervals is the wrong test
 when both policies are measured on the same tasks. A paired bootstrap over tasks of
 \texttt{continue-turn} minus \texttt{restart-merged} gives Table~\ref{tab:h0}.
@@ -117,64 +121,64 @@ everything the user received it is $-63.9$.}
 \label{tab:h0}
 \end{table}
 
-\paragraph{The paired difference equals $\Delta_{\mathrm{ceil}}$ exactly, which is a check
-rather than a coincidence.} Our grid is balanced: every task contributes exactly nine rows
-to every policy (three interruption types times three cut points). On a balanced grid the
-mean over tasks of the per-task difference is algebraically identical to the difference of
-the marginal rates, so the two must agree to floating point. They do: on llama $-63.9365$
-against $63.9365$, on qwen $-57.3778$ against $57.3778$, and on the 1.5B baseline
-$-46.9413$ against $46.9413$, all to within $10^{-13}$. The analysis script asserts this
-identity on every run. We report the paired interval because it is the appropriate one for a
-hypothesis test, and the marginal value in the descriptive table, but they are the same
-number.
+\paragraph{Identity of paired and marginal differences.} The paired difference equals
+$\Delta_{\mathrm{ceil}}$ in magnitude exactly, which is a consistency check rather than a
+coincidence. Our grid is balanced: every task contributes exactly nine rows to every policy
+(three interruption types times three cut points). On a balanced grid the mean over tasks of
+the per-task difference is algebraically identical to the difference of the marginal rates,
+so the two must agree to floating point. They do: on llama $-63.9365$ against $63.9365$, on
+qwen $-57.3778$ against $57.3778$, and on the 1.5B baseline $-46.9413$ against $46.9413$,
+all to within $10^{-13}$. The analysis script asserts this identity on every run. We report
+the paired interval because it is the appropriate one for a hypothesis test, and the marginal
+value in the descriptive table, but they are the same number.
 
-On neither model does \texttt{continue-turn} significantly beat the ceiling under last-turn
+On neither model does \texttt{continue-turn} significantly exceed the ceiling under last-turn
 scoring. H0 is not supported.
 
-What the data do support is stronger than a rank flip, and it replicates across both models:
-the accounting rule converts a deficit of roughly sixty points into one of between one and
-four points. On llama the difference under last-turn scoring is statistically
-indistinguishable from zero. A team measuring last-turn accuracy would find no measurable
-reason to prefer restarting, and would ship a policy that delivers duplicated output on
-96.4\% of interruptions.
+What the data support is stronger than a reversal of ranking, and it replicates across both
+models: the accounting rule converts a deficit of roughly sixty points into a difference of
+between one and four points. On llama the difference under last-turn scoring is statistically
+indistinguishable from zero, so an evaluation based on last-turn accuracy would find no
+measurable reason to prefer restarting, and would select a policy that delivers duplicated
+output on 96.4\% of interruptions.
 
-\subsection{H1: the ceiling is a pair, not a policy}
+\subsection{H1: a single restart policy as the ceiling}
 \label{sec:h1}
 
 H1 predicted that \texttt{restart-merged} is the correctness ceiling at every cut point on
-both models. It is not supported as stated: \texttt{restart-with-trace} exceeds it at all
-three cuts on qwen (90.9\%, 89.9\% and 90.5\% against 90.1\%, 89.7\% and 90.1\%) and the
-ordering reverses on llama.
+both models. It is not supported as stated: on qwen \texttt{restart-with-trace} exceeds it at
+all three cuts (90.9\%, 89.9\% and 90.5\% against 90.1\%, 89.7\% and 90.1\%), although the
+paired difference between the two spans zero (\S\ref{sec:accounting}), and on llama
+\texttt{restart-merged} leads at every cut. The supportable statement is the one used
+throughout: \texttt{restart-merged} is the reference ceiling, and on qwen the two restart
+policies are not distinguishable. We report H1 as not supported rather than reinterpreting it
+as a claim about the pair, which is what it would have become had it been written after the
+data.
 
-The intervals overlap throughout, so neither policy is established as superior. The
-supportable statement is the one we use everywhere in this paper: the two restart policies
-are statistically indistinguishable and jointly define the ceiling. We report H1 as failed
-rather than reinterpreting it as a claim about the pair, which is what it would have become
-had it been written after the data.
-
-\subsection{H2: supported as specified}
+\subsection{H2: the accounting gap by policy}
 
 $\Delta_{\mathrm{acc}}$ is largest for \texttt{continue-turn} ($+53.6$ and $+65.1$) and
-exactly zero for \texttt{restart-merged} on both models. The zero holds by construction, and
-we state it as such rather than presenting it as a discovery.
+exactly zero for \texttt{restart-merged} on both models. The zero holds by construction and
+is not an empirical finding. H2 is supported.
 
-\subsection{H3: there is no cheap-and-correct policy}
+\subsection{H3: a cheap and correct policy}
 \label{sec:h3}
 
 H3 predicted that some policy would come within 10 points of the ceiling while retracting
 under half of what the ceiling retracts. On qwen, half the ceiling's retraction is 10.0
-words. Every policy below that bar, namely \texttt{continue-turn} and
-\texttt{continue-instructed} at 0.0 words and \texttt{rewind-line} at 4.4, is between 48.3
-and 57.4 points below the ceiling. \texttt{rewind-half} is closest, at 28.2 points below, and already
-retracts 15.3 words. H3 is not supported.
+words. Four policies fall below that bar. \texttt{continue-inline}, at 0.0 words, is the
+closest of them and sits 38.0 points below the ceiling; \texttt{continue-turn} and
+\texttt{continue-instructed}, also at 0.0 words, and \texttt{rewind-line}, at 4.4, sit
+between 48.3 and 57.4 points below. \texttt{rewind-half} is closer still, at 28.2 points
+below, but already retracts 15.3 words. H3 is not supported.
 
-One apparent exception dissolves on inspection. At the earliest cut point
-\texttt{rewind-half} reaches 86.5\%, within 4 points of the ceiling, but its median realized
-retraction at that cut is 1.00. With few completed items to halve it discards everything,
-and it scores like a restart because it is one. Policy names are not retraction costs, and
-\S\ref{sec:realized} reports the realized fractions throughout.
+One apparent exception is explained by the realised retraction. At the earliest cut point
+\texttt{rewind-half} reaches 86.5\%, within 4 points of the ceiling, but its median realised
+retracted fraction at that cut is 1.00: with few completed items to halve, it discards
+everything, and it scores as a restart because it is effectively one. Policy names are not
+retraction costs, and \S\ref{sec:realized} reports the realised fractions throughout.
 
-\subsection{H4: splice format is the one cheap lever}
+\subsection{H4: splice format}
 \label{sec:inline}
 
 \texttt{continue-inline} improves on \texttt{continue-turn} by a paired difference of
@@ -184,66 +188,66 @@ identical zero retraction cost on both. The small-model baseline agrees in sign 
 magnitude, at $+23.7$ [$+18.4$, $+29.2$]. Duplication falls from 91.2\% to 46.6\% on qwen
 and from 96.4\% to 41.7\% on llama. H4 is supported on all three models.
 
-\paragraph{Two confounds, found and removed.} This policy builds its prompt by hand, and
-twice the hand-built prompt differed from the chat API's rendering in more than splice
-position. On qwen the first implementation omitted the system block that the chat API
-injects from the model file; on llama it omitted the beginning-of-text token that the chat
-API prepends. Each was found by an instrument check (\S\ref{sec:instrument}) rather than by
-a unit test, the template was corrected, and the affected pass was re-run. Correcting the
-qwen template moved the effect from $+20.4$ to $+19.4$; correcting the llama template moved
-it from $+34.9$ to $+31.7$. In both cases the corrected estimate lies inside the confounded
-run's interval, and in both cases the confound had flattered the policy. All figures reported
-here come from the corrected runs; the confounded runs are retained and reported as
-ablations in Appendix~\ref{sec:appendix-nosys}.
+\paragraph{Two confounds.} This policy builds its prompt by hand, and twice the hand-built
+prompt differed from the chat API's rendering in more than splice position
+(\S\ref{sec:instrument}). Each defect flattered the policy: correcting the qwen template
+moved the effect from $+20.4$ to $+19.4$, and correcting the llama template moved it from
+$+34.9$ to $+31.7$. In both cases the corrected estimate lies inside the confounded run's
+interval. All figures reported here come from the corrected runs; the confounded runs are
+retained and reported as ablations in Appendix~\ref{sec:appendix-nosys}.
 
-\paragraph{Cost.} Removing the turn boundary also makes the policy cheap, and for a
-structural reason. Its prompt shares almost everything with what the server has already
-evaluated: under KV-reuse accounting it needs 17.2 new prompt tokens per generation on qwen
-against 25.1 for \texttt{continue-turn}, and 17.1 against 25.0 on llama. It also generates
-fewer tokens, 31.8 against 46.4 on qwen and 56.1 against 111.1 on llama, because it extends
-the answer rather than restating it. Its total KV-reuse cost is therefore the lowest in the
+\paragraph{Cost.} Removing the turn boundary also makes the policy cheap, for a structural
+reason. Its prompt shares almost everything with what the server has already evaluated:
+under KV-reuse accounting it needs 17.2 new prompt tokens per generation on qwen against
+25.1 for \texttt{continue-turn}, and 17.1 against 25.0 on llama. It also generates fewer
+tokens, 31.8 against 46.4 on qwen and 56.1 against 111.1 on llama, because it extends the
+answer rather than restating it. Its total KV-reuse cost is therefore the lowest in the
 study on both models: 49.0 tokens against 71.5 for \texttt{continue-turn} and 82.6 for the
 ceiling on qwen, and 73.2 against 136.1 and 136.5 on llama. Under no-cache accounting
-\texttt{restart-merged} remains cheapest (138.1 against 155.2 on qwen, 172.6 against 184.5 on
-llama), so any cost claim must name its accounting (\S\ref{sec:cost}).
+\texttt{restart-merged} remains cheaper (138.1 against 155.2 on qwen, 172.6 against 184.5 on
+llama); \S\ref{sec:cost} discusses the two accountings.
 
-It does not rescue H3. At zero retraction the policy remains 38.0 points below the ceiling
-on qwen and 32.2 on llama. Splice format is a large improvement over the naive choice and
-not a substitute for discarding.
+This result does not change the verdict on H3. At zero retraction the policy remains 38.0
+points below the ceiling on qwen and 32.2 on llama. Splice format is a large improvement over
+the naive choice and not a substitute for discarding.
 
-\paragraph{Its error profile inverts.} Relative to \texttt{continue-turn} on qwen,
-displacement falls from 792 to 285 cases while inertia rises from 408 to 609. The policy
-continues smoothly and is correspondingly less responsive to the interruption: it is better
-at preserving the original request and worse at registering the change.
+\paragraph{Error profile.} Relative to \texttt{continue-turn} on qwen, displacement falls
+from 792 to 285 cases while inertia rises from 408 to 609. The policy continues smoothly and
+is correspondingly less responsive to the interruption: it is better at preserving the
+original request and worse at registering the change.
 
-\paragraph{Last-turn scoring does not flatter it.} In the list stratum it is the only policy
-of which that is true; in qwen prose \texttt{continue-instructed} is also negative, at $-8.9$
-(\S\ref{sec:prosestratum}). Every other continue or rewind policy carries a large positive
+\paragraph{$\Delta_{\mathrm{acc}}$ for \texttt{continue-inline}.} Last-turn scoring does not
+flatter this policy. In the list stratum it is the only policy for which this holds; in the
+qwen prose stratum (\S\ref{sec:prosestratum}) \texttt{continue-instructed} is also negative,
+at $-8.9$. Every other continue or rewind policy carries a large positive
 $\Delta_{\mathrm{acc}}$. For \texttt{continue-inline} it is near zero on qwen and negative on
 the other two models: $-1.9$ [$-6.0$, $+2.2$] on qwen2.5:7b, $-6.9$ [$-12.2$, $-1.8$] on
 llama3.1:8b, and $-13.1$ [$-19.0$, $-7.5$] on qwen2.5:1.5b (paired bootstrap over tasks,
 last turn against effective response on the same generation). The qwen interval spans zero
 and we do not claim a negative sign there. What replicates on all three models is the
 contrast with every other policy, whose intervals sit far above zero. The reason is that
-\texttt{continue-inline} continues rather than restates: its new turn in isolation is an
-incomplete fragment that fails on its own, while the effective response it completes does
-not.
+\texttt{continue-inline} continues rather than restates: its newly generated text in
+isolation is an incomplete fragment that fails on its own, while the effective response it
+completes does not.
 
 This makes the sign of $\Delta_{\mathrm{acc}}$ a behavioural diagnostic rather than merely a
 correction, with the caveat that near zero it is a weak one. A strongly positive value
 indicates that the policy restates what was already shown; zero that it discarded it;
 negative that it continued. No other measurement in our design separates those three
-behaviours directly. The human-corpus taxonomy of \citet{continue_adapt_yield}, continue
-unchanged, adapt within the turn, or yield, maps onto them, with their finding that humans
-adapt in 68.2\% of collaborative exchanges against 34.8\% for a full-duplex model, on 66
-collaborative pairs.
+behaviours directly. The human-corpus taxonomy of \citet{continue_adapt_yield} (continue
+unchanged, adapt within the turn, or yield) maps onto these three behaviours; they report
+that humans adapt in 68.2\% of collaborative exchanges against 34.8\% for a full-duplex
+model, on 66 collaborative pairs.
 
-\subsection{H5: partially supported}
+\subsection{H5: the restart pair}
 
-\texttt{restart-with-trace} is the most expensive policy under both cost accountings on both
-models. On accuracy the models disagree: it is marginally better than \texttt{restart-merged}
-on qwen (90.4\% against 90.0\%) and worse on llama (74.2\% against 78.3\%), with intervals
-that overlap in both cases (Table~\ref{tab:restartpair}).
+H5 predicted that H5 predicted that \texttt{restart-with-trace} is dominated by \texttt{restart-merged} on both accuracy and tokens: the same retraction cost, more tokens, and no better accuracy. On cost the prediction holds: \texttt{restart-with-trace}
+is the more expensive of the two restart policies under both accountings on both models, and
+under KV-reuse accounting it is the most expensive policy in the study
+(Table~\ref{tab:cost}). On accuracy the models disagree: it is marginally better than
+\texttt{restart-merged} on qwen (90.4\% against 90.0\%) and worse on llama (74.2\% against
+78.3\%), with the paired differences given in \S\ref{sec:accounting}
+(Table~\ref{tab:restartpair}).
 
 \begin{table}[t]
 \centering\small
@@ -257,40 +261,43 @@ llama3.1:8b & restart-merged     & 78.3\% [74.9, 81.7] \\
 llama3.1:8b & restart-with-trace & 74.2\% [71.0, 77.2] \\
 \bottomrule
 \end{tabular}
-\caption{The restart pair, with task-clustered bootstrap intervals. The two overlap on both
-models and their order reverses between the restricted and unrestricted populations
-(Appendix~\ref{sec:appendix-fullset}), so we report them as jointly the ceiling and never
-rank them.}
+\caption{The restart pair, with task-clustered bootstrap intervals. On qwen the two are not
+distinguishable and their order reverses between the restricted and unrestricted
+populations (Appendix~\ref{sec:appendix-fullset}); on llama \texttt{restart-merged} is
+ahead.}
 \label{tab:restartpair}
 \end{table}
 
-\noindent It is therefore not dominated on qwen and plausibly dominated on llama. Consistent
-with \S\ref{sec:accounting} we do not rank the pair; the defensible statement is that
-showing the model its own discarded draft costs substantially more and buys nothing
-measurable.
+It is therefore not dominated on qwen and dominated on llama, and we record H5 as partially
+supported. The defensible statement is that showing the model its own discarded draft costs
+substantially more and yields no measurable benefit.
 
 \subsection{Interruption depth}
 \label{sec:cutpoint}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\columnwidth]{figures/fig3_bycut.pdf}
-\caption{Restarting is indifferent to how far the response has progressed; rewinding is not.
-The rewind family collapses as the cut point moves later, because by then rewinding ``half''
-no longer discards half. Exact values in Appendix~\ref{sec:appendix-bycut}.}
+\includegraphics[width=\columnwidth]{figures/fig3_bycut.pdf}
+\caption{Effective pass rate by cut point on qwen2.5:7b. The restart policies are
+approximately constant across cut points, while the rewind policies decline as the cut point
+moves later. Exact values in Appendix~\ref{sec:appendix-bycut}.}
 \label{fig:bycut}
 \end{figure}
 
-Figure~\ref{fig:bycut} shows the effect. Restarting is indifferent to when the interruption
-lands. Rewinding is not: \texttt{rewind-half} loses 46 points from the earliest to the latest
-cut. \texttt{continue-inline} degrades gently, by 10.0 points; it neither ignores depth like
-the restart family nor collapses like the rewind family. The later a response has
-progressed, the less rewinding saves, because by then rewinding ``half'' no longer discards
-half. This is consistent in direction with \citet{lrm_interruptible}, who report degradation
-of up to 60\% when updates arrive late in reasoning; we find that the effect is carried
-almost entirely by the cheap policies, and that the ceiling is flat.
+Figure~\ref{fig:bycut} shows the effect on qwen; llama behaves in the same way
+(Appendix~\ref{sec:appendix-bycut}). \texttt{restart-merged} is nearly constant across cut
+points on both models (within half a point on qwen, 78.9\% to 78.1\% on llama), and
+\texttt{restart-with-trace} declines by five points on llama (76.6\% to 71.6\%). Rewinding is
+not constant: \texttt{rewind-half} loses 46 points from the earliest to the latest cut on
+qwen (86.5\% to 40.1\%) and 48 on llama (67.4\% to 19.8\%). \texttt{continue-inline}
+degrades gradually, by 10.0 points on qwen; it neither ignores depth like the restart family
+nor collapses like the rewind family. The later a response has progressed, the less
+rewinding saves, because by then rewinding ``half'' no longer discards half. This is
+consistent in direction with \citet{lrm_interruptible}, who report degradation of up to 60\%
+when updates arrive late in reasoning; we find that the effect is carried almost entirely by
+the policies that keep a partial, and that the ceiling is flat.
 
-\subsection{Cost depends on the accounting}
+\subsection{Token cost under two accountings}
 \label{sec:cost}
 
 \begin{table*}[t]
@@ -321,11 +328,9 @@ accounting, where every prompt token is evaluated, \texttt{restart-merged} is th
 policy on both models. Under KV-reuse accounting, which charges only tokens not already
 cached at the moment of interruption, it drops to fifth on both, because the continue and
 rewind families re-send almost nothing they have not already paid for while a merged request
-diverges from the cached prefix immediately.
-
-Any claim that a recovery policy is cheap must therefore name its accounting. We initially
-reported the no-cache ordering as evidence that restarting was compute-dominant; under
-KV-reuse that conclusion does not survive, and we withdraw it.
+diverges from the cached prefix immediately. Any claim that a recovery policy is cheap must
+therefore specify its accounting: under no-cache accounting restarting appears
+compute-dominant, and under KV-reuse accounting it does not.
 
 \subsection{Task-mix dependence}
 \label{sec:itemcount}
@@ -343,19 +348,21 @@ qwen2.5:7b  & 87.6 & 15.9 \\
 llama3.1:8b & 74.2 & 45.0 \\
 \bottomrule
 \end{tabular}
-\caption{How much of the headline depends on a counting constraint. On qwen2.5:7b the
-effect is largely the item count; on llama3.1:8b it survives at 45 points without one.}
+\caption{Dependence of $\Delta_{\mathrm{ceil}}$ for \texttt{continue-turn} on the presence
+of an item-count constraint. On qwen2.5:7b the effect is largely the item count; on
+llama3.1:8b it survives at 45 points without one.}
 \label{tab:itemcount}
 \end{table}
 
 With an item count in force, \texttt{continue-turn} passes 4 times out of 1{,}302 on qwen;
 without one, 77.0\% of the time. Our task set is 58\% count-constrained (173/300), so the
-headline is an average over that mix and a different mix would move it.
+main result is an average over that mix, and a different mix would change it.
 
-On qwen the effect largely is the count constraint; on llama it survives at 45 points,
-because llama is verbose enough to break word limits unaided. The claim the data support is
-therefore conditional rather than universal: keeping a visible partial is catastrophic when
-any constraint counts or measures the whole response, and merely untidy otherwise.
+On qwen the effect is largely attributable to the count constraint; on llama it survives at
+45 points, because llama's responses are long enough to exceed word limits even without
+duplication. The claim the data support is therefore conditional rather than universal:
+keeping a visible partial is severely costly when any constraint counts or measures the
+whole response, and much less so otherwise.
 
 \subsection{Cross-model comparison on a common task set}
 \label{sec:crossmodel}
@@ -372,14 +379,15 @@ task sets understated the cross-model agreement rather than inflating it.
 \subsection{A small-model baseline}
 \label{sec:smallmodel}
 
-The two models above are both 7B to 8B. To check that the effect is not confined to that
-capability band, we ran the identical grid on \texttt{qwen2.5:1.5b-instruct-q4\_K\_M}:
-19{,}500 generations, same seed, same verifiers, same gate.
+The two models above are both in the 7B to 8B range. To check that the effect is not
+confined to that capability band, we ran the identical grid on
+\texttt{qwen2.5:1.5b-instruct}: 19{,}500 generations, same seed, same verifiers, same gate.
 
 Its full policy table is Appendix~\ref{sec:appendix-small}. It is reported as a descriptive
 baseline on its own 89 base-passing tasks rather than folded into the matched comparison of
-\S\ref{sec:crossmodel}. The three-way task intersection is only 72 tasks, and buying a third
-column at that price would cost more precision than the column is worth.
+\S\ref{sec:crossmodel}. The three-way task intersection is only 72 tasks, and restricting
+the matched comparison to that intersection would reduce precision more than a third column
+would justify.
 
 The ordering is preserved and the central findings replicate. Last-turn scoring hides a
 43.3-point deficit; the paired \texttt{continue-turn} minus \texttt{restart-merged}
@@ -388,24 +396,24 @@ on llama, against $-46.9$ [$-54.3$, $-39.7$] on the effective response. H4 holds
 [$+18.4$, $+29.2$]. The step at full retraction is present but shallower (60.2\% against
 27.1\% and 25.1\% in the lower bands).
 
-Two differences are worth stating rather than smoothing over.
+Two differences from the larger models should be noted.
 
-\paragraph{\texttt{restart-with-trace} is clearly worse here.} At 54.1\% against
-\texttt{restart-merged}'s 65.5\% it is 11.5 points below the ceiling, where on qwen2.5:7b
-the two are indistinguishable. Showing a weak model its own discarded draft actively harms
-it. Part of this is truncation: \texttt{restart-with-trace} has the longest prompt and hits
-the 300-token cap on 10.9\% of its rows. Restricted to uncapped rows the deficit shrinks but
-survives, 57.3\% against 67.4\%.
+\paragraph{\texttt{restart-with-trace}.} At 54.1\% against \texttt{restart-merged}'s 65.5\%
+it is 11.5 points below the ceiling, where on qwen2.5:7b the two are indistinguishable. For
+this model, showing the discarded draft reduces correctness. Part of this is truncation:
+\texttt{restart-with-trace} has the longest prompt and hits the 300-token cap on 10.9\% of
+its rows. Restricted to uncapped rows the deficit shrinks but survives, 57.3\% against
+67.4\%.
 
-\paragraph{The item-count effect nearly vanishes.} Without a count constraint,
-\texttt{continue-turn} reaches 60.3\% against a 63.7\% ceiling, a $\Delta_{\mathrm{ceil}}$
-of 3.4 against 15.9 on qwen and 45.0 on llama (\S\ref{sec:itemcount}). For this model the
-count constraint is most of what it fails, and the residual penalty for keeping a visible
-partial is small. This is the one place where the small model does not simply rescale the
-larger ones, and it cuts against our headline rather than for it.
+\paragraph{Item-count dependence.} Without a count constraint, \texttt{continue-turn}
+reaches 60.3\% against a 63.7\% ceiling, a $\Delta_{\mathrm{ceil}}$ of 3.4 against 15.9 on
+qwen and 45.0 on llama (\S\ref{sec:itemcount}). For this model the count constraint is most
+of what it fails, and the residual penalty for keeping a visible partial is small. This is
+the one respect in which the small model does not simply rescale the larger ones, and the
+difference runs counter to our main result rather than supporting it.
 
-\paragraph{Truncation caveat.} This run used \texttt{num\_predict} 300 and hit that cap on
-4.1\% of interrupted rows, against 0.1\% on qwen2.5:7b and 0.5\% on llama3.1:8b, which ran
-at 600. Capped rows pass at 19.5\% against 39.6\% for uncapped ones. The baseline's absolute
-levels are therefore partly truncation-limited, and it should be read as a capability check
-rather than as a third measurement of equal standing.
+\paragraph{Truncation.} This run used a generation cap (\texttt{num\_predict}) of 300 and hit
+that cap on 4.1\% of interrupted rows, against 0.1\% on qwen2.5:7b and 0.5\% on llama3.1:8b,
+which ran at 600. Capped rows pass at 19.5\% against 39.6\% for uncapped ones. The baseline's
+absolute levels are therefore partly truncation-limited, and it should be read as a
+capability check rather than as a third measurement of equal standing.

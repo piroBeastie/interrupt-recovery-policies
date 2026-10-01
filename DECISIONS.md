@@ -43,6 +43,11 @@ eedcheck macro deleted (reviewer)
 2026-09-30  two unit tests had ENCODED the BOS defect rather than catching it; replaced with a tokenizer-level divergence test, verified to fail on the bug (Claude)
 2026-09-30  cost claims scoped to qwen2.5:7b in intro, results and conclusion; cost is reported on qwen only (reviewer)
 2026-09-30  diff_canonical.py added: check_paper_numbers cannot see a figure that MOVED, only one that is absent (Claude)
+2026-10-01  REVIEW_9: independent audit found 10 false or unsupported claims in v1, all contradictions with our own tables; v2 installed (reviewer + two independent readers)
+2026-10-01  restart pair PAIRED bootstrap run for the first time: qwen +0.4 spans zero, llama -4.1 and 1.5B -11.5 do not; "jointly the ceiling" is qwen-only (Claude)
+2026-10-01  duplication measure documented: computed ONLY on count-constrained rows, 1,302 of 2,250 for qwen continue-turn; the circularity is total within that population (Claude)
+2026-10-01  bands without continue-inline: partial is AHEAD of none on both models, so the "worse than none" framing is withdrawn (Claude)
+2026-10-01  two claims about our own checker were overstated; both corrected to what it does (Claude)
 2026-09-20  19:49 Q3 answered: YES to the full 1.5B grid, queued after continue-inline on both main models. Phase 3 and 4 proceed without waiting for it (reviewer)
 2026-09-20  19:49 Q4 answered: keep restart-with-trace; its domination is now H5, a reportable negative result (reviewer)
 2026-09-20  19:49 item 7: compute cost re-based on deterministic llama_cpp tokenisation of the GGUF vocab, reported under no-cache AND KV-reuse accountings (reviewer)
@@ -144,6 +149,74 @@ paired with its retraction cost, under both accounting rules. No policy is descr
 "better" or "worse" than another without overlapping-CI checks (reviewer item 5): all pass
 rates carry percentile bootstrap 95% CIs resampled over tasks, and **no ranking statement is
 made when CIs overlap**.
+
+## REVIEW_9 — AN INDEPENDENT AUDIT FOUND TEN FALSE OR UNSUPPORTED CLAIMS, 2026-10-01
+
+Two reviewers who had not seen the drafting (one adversarial referee, one copy editor) read
+the installed v1 and found defects that our own checkers structurally could not: every one is
+a claim contradicted by the paper's own tables, and `check_paper_numbers` validates figures,
+not the sentences around them.
+
+**The ones that were simply false.**
+
+- **§5.8 said `restart-with-trace` is the most expensive policy under both accountings.**
+  Table 4 says otherwise: `continue-instructed` costs more under no-cache on both models
+  (203.0 against 187.7 on qwen; 274.0 against 261.8 on llama).
+- **`continue-turn` was called "the cheapest policy" five times.** Table 4 ranks it third
+  under KV-reuse and fifth under no-cache. The paper elsewhere insists that any cost claim
+  must name its accounting.
+- **The intro and conclusion said the instruction "recovers 20% of that gain"**, where "that
+  gain" is the pass-rate gain. The 20% and 2% are shares of the *duplication* reduction. The
+  pass-rate shares are 12% and 1%.
+- **"The restart pair is statistically indistinguishable"** rested on overlapping marginal
+  intervals, which §5.3 itself calls the wrong test when both policies run on the same tasks.
+  **The paired test had never been run.** It has now: qwen $+0.4$ [$-1.9$, $+2.9$], which
+  spans zero; llama $-4.1$ [$-7.7$, $-0.7$] and the small baseline $-11.5$, which do not. So
+  "jointly the ceiling" is a qwen-only statement.
+- **"Partial retention is the worst available choice"** was the weakest headline in the paper.
+  At the policy level `rewind-half` beats `continue-turn` by 29 points and sits on the qwen
+  Pareto frontier. At the band level "none ≥ partial" holds *only because* `continue-inline`
+  sits in the f=0 band: remove it and partial is ahead on both models (qwen 34.7% against
+  33.8%, llama 23.0% against 14.5%). The step at full retraction is solid; the
+  "worse than none" framing was not, and v2 reports the sensitivity with both sets of numbers.
+- **§7.2 declared duplication undefined in prose and then quoted prose duplication shares.**
+  Those shares are gone; the comparison now uses prefix echo, which is defined on both strata.
+
+**What the duplication measure actually is**, which nobody had written down. `expected_items`
+returns `None` when a task carries no item-count constraint, and `dup_rate` keeps only rows
+where it is truthy. So the measure is computed **exclusively on count-constrained rows**: the
+91.2% reported for `continue-turn` on qwen is 1,302 of its 2,250 rows, and the other 948 are
+dropped from the denominator rather than counted as non-duplicates. Counting them would give
+52.8%. The circularity §6.4 described as "partial" is in fact total *within the reported
+population*, and the paper now says so. The example definition suggested in REVIEW_9 (falling
+back to the base response's item count) is **not** what the code does.
+
+**Three new canonical blocks**, all re-derivations from existing rows, no new generations: the
+paired restart-pair bootstrap, the retraction bands with `continue-inline` removed, and the
+instruction-versus-splice shares computed from prefix echo. `diff_canonical` confirms
+**0 rows moved, 15 added** on the list stratum and 10 added on prose, so nothing previously
+reported changed.
+
+**Registration record, as the record actually reads.** H5's registered wording is restored
+verbatim as a that-clause. H4 was registered 2026-09-20 19:49:48 in the revised set, carried
+over from 18:57:15 in the superseded one; the `continue-inline` pass was decided the same
+evening and run 2026-09-21 16:06, so the hypothesis predates its data by about twenty hours.
+
+**Two claims about our own instrumentation were overstated.** The paper said a checker
+"verifies every result figure in the text". It excludes the generated appendix and holds a
+38-entry allow list for figures quoted from cited work and for the apparatus. Both the intro
+and the AI-tools statement now say what it does.
+
+**Appendix sentences aligned.** The generated appendix still said "we never rank them against
+each other" and carried the old H5 verdict row; both contradicted the revised §5. The by-cut
+appendix was qwen-only while §5 now says "llama behaves in the same way", so it covers both
+models.
+
+**What this audit says about the checkers.** Three of the ten defects are sentences that
+contradict a table on the same page. No mechanical check in this project looks for that, and
+`check_paper_numbers` passed the file throughout, because every individual figure was correct.
+The defects were in the prose connecting them. An independent adversarial read found in one
+pass what six rounds of self-review had not.
 
 ## H4 ON LLAMA WAS CONFOUNDED — missing BOS token, found 2026-09-30
 

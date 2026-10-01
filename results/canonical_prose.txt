@@ -357,6 +357,27 @@ generations in these files: 6400
   llama3.1:8b            1        0.0%          0.0%         70.3%
       most-truncated policy: restart-with-trace   0.3% capped   uncapped pass 90.2% vs ceiling 96.3%
 
+### restart pair paired bootstrap: restart-with-trace minus restart-merged (effective)
+  model                  difference [95% CI]   tasks
+  qwen2.5:7b               -3.0 [-7.4, +1.7]      45
+  llama3.1:8b             -6.3 [-10.8, -1.9]      42  *
+  * = interval excludes zero
+
+### retraction bands EXCLUDING continue-inline (sensitivity on the f=0 band)
+  model         band                           n     pass
+  qwen2.5:7b    none (f = 0)                 825    91.4%
+  qwen2.5:7b    partial (0 < f < 0.95)       600    95.2%
+  qwen2.5:7b    full (f >= 0.95)            1005    94.6%
+  llama3.1:8b   none (f = 0)                 786    53.2%
+  llama3.1:8b   partial (0 < f < 0.95)       672    67.7%
+  llama3.1:8b   full (f >= 0.95)             810    93.1%
+
+### instruction vs splice position, by prefix echo
+    share = (echo_turn - echo_instructed) / (echo_turn - echo_inline)
+  model            echo_turn    echo_instr echo_inline     share
+  qwen2.5:7b           0.503         0.288       0.099       53%
+  llama3.1:8b          0.486         0.293       0.263       87%
+
 ### duplication reduction: instruction vs splice position (f = 0 only)
   qwen2.5:7b     turn 59.8%  instructed 28.1%  inline 9.6%
                  instruction saves 31.6 pts, splice saves 50.1 pts -> instruction recovers 63% of what splice does

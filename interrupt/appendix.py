@@ -343,11 +343,15 @@ def main():
         P(r"\subsection{Unrestricted results}")
         P(r"\label{sec:appendix-fullset}")
         P("")
+        # Wording aligned with the revised Sec. 5: the pair is compared with a PAIRED test,
+        # and the order reversal between populations is a qwen-only observation. The earlier
+        # "which is why we never rank them against each other" contradicted that.
         P("The paper reports base-pass-restricted figures throughout. These are the same "
           "policies over \\emph{every} interrupted row, including tasks the model failed "
-          "before any interruption. One claim in the main text depends on them: the two "
-          "restart policies reverse order between the restricted and unrestricted sets, "
-          "which is why we never rank them against each other "
+          "before any interruption. One observation in the main text depends on them: on "
+          "qwen2.5:7b the two restart policies change order between the restricted and "
+          "unrestricted populations, which is a further reason for treating them jointly as "
+          "the ceiling on that model "
           r"(Table~\ref{tab:fullset-dump}).")
         P("")
         # A full-width float: these rows are ~70 characters and cannot be rewrapped without
@@ -390,7 +394,12 @@ def main():
         P(r"\end{center}")
 
     # ---------------------------------------------------------------- by-cut values
+    # Both models, because Sec. 5 now says "llama behaves in the same way (Appendix ...)".
+    # A pointer to a qwen-only table would not support that sentence.
     bycut = _canonical_block("### qwen2.5:7b   effective pass rate by cut point")
+    bycut_llama = _canonical_block("### llama3.1:8b   effective pass rate by cut point")
+    if bycut and bycut_llama:
+        bycut = (["qwen2.5:7b"] + bycut + ["", "llama3.1:8b"] + bycut_llama)
     if bycut:
         P("")
         P(r"\subsection{Pass rate by cut point}")
@@ -482,7 +491,8 @@ def main():
     P(r"H2 last-turn overstates the continue family & \textbf{supported} \\")
     P(r"H3 a cheap policy reaches the ceiling & \textbf{not supported} \\")
     P(r"H4 continue-inline beats continue-turn & \textbf{supported}, all three models \\")
-    P(r"H5 restart-with-trace dominated on both axes & partial: costlier, not less accurate on qwen \\")
+    P(r"H5 restart-with-trace dominated on accuracy and tokens & partial: costlier on both "
+      r"models, less accurate on llama but not on qwen \\")
     P(r"\bottomrule")
     P(r"\end{tabular}")
     P(r"\end{center}")

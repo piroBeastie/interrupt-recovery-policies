@@ -39,3 +39,11 @@ REVIEW_*.md
 HANDOFF.md
 STATUS.md
 WORKSHOP_CUT.md
+rewrite_v2/
+results/preREVIEW9_*
+
+# Superseded drafts. They carry the claims the 2026-10-01 audit found false ("the cheapest
+# policy", "most expensive under both accountings", the dup-based prose shares). A reader who
+# greps the repo and finds them has to work out which text is current. DECISIONS.md records
+# what changed and why.
+results/superseded/

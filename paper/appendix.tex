@@ -178,7 +178,7 @@ The system block is included because the chat API injects one from the model fil
 \subsection{Unrestricted results}
 \label{sec:appendix-fullset}
 
-The paper reports base-pass-restricted figures throughout. These are the same policies over \emph{every} interrupted row, including tasks the model failed before any interruption. One claim in the main text depends on them: the two restart policies reverse order between the restricted and unrestricted sets, which is why we never rank them against each other (Table~\ref{tab:fullset-dump}).
+The paper reports base-pass-restricted figures throughout. These are the same policies over \emph{every} interrupted row, including tasks the model failed before any interruption. One observation in the main text depends on them: on qwen2.5:7b the two restart policies change order between the restricted and unrestricted populations, which is a further reason for treating them jointly as the ceiling on that model (Table~\ref{tab:fullset-dump}).
 
 \begin{table*}[t]
 \centering\scriptsize
@@ -247,6 +247,7 @@ The values behind Figure~\ref{fig:bycut}, in Table~\ref{tab:bycut-dump}. Restart
 \begin{table*}[t]
 \centering\scriptsize
 \begin{verbatim}
+qwen2.5:7b
   policy                      0.25       0.5      0.75
   continue-turn              35.1%     33.5%     29.3%
   continue-inline            56.9%     52.1%     46.9%
@@ -255,6 +256,16 @@ The values behind Figure~\ref{fig:bycut}, in Table~\ref{tab:bycut-dump}. Restart
   rewind-half                86.5%     58.7%     40.1%
   restart-merged             90.1%     89.7%     90.1%
   restart-with-trace         90.9%     89.9%     90.5%
+
+llama3.1:8b
+  policy                      0.25       0.5      0.75
+  continue-turn              19.8%     12.8%     10.5%
+  continue-inline            51.4%     47.4%     39.4%
+  continue-instructed        22.5%     11.0%     10.3%
+  rewind-line                49.0%     15.2%     11.2%
+  rewind-half                67.4%     46.7%     19.8%
+  restart-merged             78.9%     77.9%     78.1%
+  restart-with-trace         76.6%     74.3%     71.6%
 \end{verbatim}
 \caption{Pass rate against cut point on qwen2.5:7b, the values behind Figure~\ref{fig:bycut}.}
 \label{tab:bycut-dump}
@@ -299,7 +310,7 @@ H1 restart-merged is the ceiling at every cut & falsified on point estimate; CIs
 H2 last-turn overstates the continue family & \textbf{supported} \\
 H3 a cheap policy reaches the ceiling & \textbf{not supported} \\
 H4 continue-inline beats continue-turn & \textbf{supported}, all three models \\
-H5 restart-with-trace dominated on both axes & partial: costlier, not less accurate on qwen \\
+H5 restart-with-trace dominated on accuracy and tokens & partial: costlier on both models, less accurate on llama but not on qwen \\
 \bottomrule
 \end{tabular}
 \end{center}

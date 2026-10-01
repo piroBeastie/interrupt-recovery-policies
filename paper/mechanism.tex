@@ -1,24 +1,24 @@
 \section{Mechanism}
 \label{sec:mechanism}
 
-Section~\ref{sec:results} establishes that partial retention is costly. This section asks
-why, and arrives at a two-factor explanation that accounts for H2's success and H3's failure
+\S\ref{sec:results} establishes that partial retention is costly. This section asks why, and
+arrives at a two-factor explanation that accounts for H2's success and H3's failure
 together.
 
-\subsection{Correctness is a step, not a slope}
+\subsection{Pass rate by retracted fraction}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig2_step.pdf}
-\caption{Partial retraction buys nothing. Pooled over every policy and cut point, pass rate
-is flat from retracting none of the shown text to retracting almost all of it, then steps by
-roughly fifty points once retraction is total. There is no gradient to climb: a policy that
-rewinds part of its output pays a user-visible cost for no correctness return.}
+\caption{Pass rate by retracted fraction, pooled over every policy and cut point. Pass rate
+is approximately flat from retracting none of the shown text to retracting almost all of it,
+and increases by roughly fifty points once retraction is total.}
 \label{fig:step}
 \end{figure}
 
 Pooling every interrupted generation across all policies and all cut points, and binning by
-how much of the shown text was actually retracted, gives Table~\ref{tab:bands}.
+the retracted fraction $f$, the share of the shown text (in words) that the policy withdrew,
+gives Table~\ref{tab:bands}.
 
 \begin{table*}[t]
 \centering\small
@@ -31,45 +31,50 @@ partial \ ($0 < f < 0.95$)  & 3{,}078 & 34.7\% & 18.6\% & 34.0\% & 12.7\% & 90.9
 full \ ($f \geq 0.95$)      & 5{,}922 & 89.9\% &  3.6\% &  6.0\% &  0.5\% & 0.3\% \\
 \bottomrule
 \end{tabular}
-\caption{Outcome by how much of the shown text was actually retracted, pooled over every
-policy and cut point. Bands are contiguous and exhaustive and sum to $n$. Retracting part of
-the answer is no better than retracting none of it.}
+\caption{Outcome by retracted fraction, pooled over every policy and cut point (displ.:
+displacement; dup.: duplication, defined in \S\ref{sec:dupdef}). Bands are contiguous and
+exhaustive and sum to $n$.}
 \label{tab:bands}
 \end{table*}
 
-Bands are contiguous and exhaustive; the three sum to all 15{,}750 interrupted rows.
-\texttt{continue-inline} is included throughout. Excluding it, as an earlier version of this
-analysis did, materially changes the $f = 0$ row, and that row is the subject of
-\S\ref{sec:twofactor}.
+Bands are contiguous and exhaustive; the three sum to all 15{,}750 interrupted rows, and
+\texttt{continue-inline} is included throughout. Partial retraction yields little
+(Figure~\ref{fig:step}). The partial band sits fifty points below the full band, and only
+full retraction changes the outcome. Whether the partial band is slightly below or slightly
+above the no-retraction band depends on whether \texttt{continue-inline} is counted in the
+latter: with it, the no-retraction band passes 39.8\% against 34.7\% for the partial band on
+qwen and 25.0\% against 23.0\% on llama; without it, 33.8\% against 34.7\% on qwen and
+14.5\% against 23.0\% on llama. The step at full retraction is unaffected by that choice,
+at 89.9\% on qwen and 74.8\% on llama. The supportable statement is therefore that partial
+retraction does not approach the ceiling, not that it is strictly worse than no retraction:
+a system that rewinds some of its output incurs a user-visible cost while recovering little
+of the lost correctness. Policy-level rates blur this, because a rewind policy's rows fall
+into different bands at different cut points (\S\ref{sec:realized}); the band view is the
+one that holds retraction fixed. The same shape holds on the small-model baseline
+(\S\ref{sec:smallmodel}).
 
-Partial retraction buys nothing (Figure~\ref{fig:step}). The partial band is no better than
-retracting nothing, and slightly worse. Only full retraction moves the outcome, and it moves
-it by fifty points. There is no gradient to climb: a system that rewinds some of its output
-pays a user-visible cost for no correctness return.
+\subsection{Two confounds}
 
-The same shape holds on llama3.1:8b, at 25.0\%, 23.0\% and 74.8\% across the three bands, so
-the step is not specific to one model.
-
-\subsection{Ruling out two confounds}
-
-\paragraph{It is not the cut point.} High-retraction rows are disproportionately early-cut
-rows, and interrupting early is independently easier. A task-clustered logistic model of
+\paragraph{Cut point.} High-retraction rows are disproportionately early-cut rows, and
+interrupting early is independently easier. A task-clustered logistic model of
 $\mathrm{pass}$ on retracted fraction, cut point, duplication and policy family
-($n = 15{,}750$, 250 clusters) leaves retraction at an odds ratio of 5.54 [4.24, 7.24],
+($n = 15{,}750$, 250 clusters) gives retraction an odds ratio of 5.54 [4.24, 7.24],
 $p < 10^{-4}$, with cut point retaining its own effect (OR $0.61$ [$0.52$, $0.71$]). On llama
 the corresponding figures are 6.36 [4.53, 8.95] and $0.48$ [$0.38$, $0.61$].
 
-\paragraph{It is not restart-style re-prompting.} The full-retraction band is dominated by
-the restart family, which also re-asks from scratch, so the step could be an artefact of
-prompt construction. Among rows retracting at least 95\%, the rewind family scores 88.7\% and
-the restart family 90.2\%. A rewind policy that happens to discard everything performs like
-an explicit restart: what matters is how much is retracted, not how the request is rebuilt.
+\paragraph{Restart-style re-prompting.} The full-retraction band consists mostly of the
+restart family, which also re-asks from scratch, so the step could be an artefact of prompt
+construction. Among rows retracting at least 95\%, the rewind family scores 88.7\% and the
+restart family 90.2\% on qwen; on llama the figures are 69.3\% and 76.2\%, a wider gap on 807
+rewind rows. A rewind policy that happens to discard everything performs close to an
+explicit restart: what matters most is how much is retracted, not how the request is
+rebuilt.
 
-\subsection{Re-emission needs a surviving prefix and a turn boundary}
+\subsection{Surviving prefix and turn boundary}
 \label{sec:twofactor}
 
-The duplication column above suggests that survival alone triggers re-emission. Our own H4
-result refutes that, and the refutation is the more interesting finding.
+The duplication column of Table~\ref{tab:bands} suggests that survival alone triggers
+re-emission. The H4 result refutes this, and the refutation is informative.
 
 Table~\ref{tab:twofactor} holds retraction fixed at zero, with the entire prefix kept in
 every case, and varies only how the interruption is delivered.
@@ -85,16 +90,15 @@ continue-instructed  & 2{,}250 & 34.9\% & 82.1\% \\
 continue-inline      & 2{,}250 & 52.0\% & 46.6\% \\
 \bottomrule
 \end{tabular}
-\caption{All three policies keep every word of the prefix, so retraction is held at exactly
-zero. Duplication still ranges from 91.2\% to 46.6\%: what differs is whether the
+\caption{Pass rate and duplication for the three policies that keep every word of the
+prefix, so that retraction is held at exactly zero. What differs among them is whether the
 interruption crosses a turn boundary.}
 \label{tab:twofactor}
 \end{table*}
 
-All three keep every word of the prefix. Duplication nonetheless ranges from 91.2\% to
-46.6\%, and pass rate moves with it. The difference between the extremes is not how much
-text survives, which is identical, but whether the interruption crosses a turn boundary. On
-llama the same contrast holds: 96.4\% against 41.7\%.
+With the surviving text identical across the three, duplication nonetheless ranges from
+91.2\% to 46.6\% and pass rate moves with it; what differs is whether the interruption
+crosses a turn boundary. On llama the same contrast holds: 96.4\% against 41.7\%.
 
 The mechanism is therefore two-factor. A surviving prefix followed by a turn boundary makes
 the model restate the answer from the beginning; this is the common case and the expensive
@@ -104,25 +108,27 @@ retraction eliminates it, at full retraction cost.
 Instructing the model not to repeat itself (\texttt{continue-instructed}) is a far weaker
 intervention than removing the turn boundary. On qwen it cuts duplication by 9.1 points
 (91.2\% to 82.1\%) against the splice change's 44.5 points (91.2\% to 46.6\%), which is 20\%
-of the effect. On llama it cuts 1.0 point against 54.7, or 2\%. The boundary is structural,
-not a matter of the model failing to follow an instruction.
+of the effect. On llama it cuts 1.0 point against 54.7, or 2\%. The boundary effect appears
+to be structural rather than a failure to follow an instruction.
 
 This unifies two results the pre-registration treated separately. Anything that leaves a
 prefix across a turn boundary produces duplicates, which is why last-turn scoring flatters
 exactly those policies (H2) and why no cheap policy reaches the ceiling (H3). They are the
-same phenomenon seen from two directions, and \texttt{continue-inline} is the one lever that
-reduces it without paying retraction.
+same phenomenon seen from two directions, and \texttt{continue-inline} is the only policy
+that reduces it without incurring retraction.
 
-\subsection{Duplication is the main channel, not the only one}
+\subsection{Duplication and retraction as separate predictors}
+\label{sec:dupdef}
 
 Two cautions apply to measuring duplication, because the obvious measure is partly circular.
 
-Defining duplication as more items than requested makes it mechanically identical to
-violating an item-count constraint: on count-constrained tasks such a response fails by
-arithmetic. We therefore also measure it as the fraction of list items repeating an earlier
-item verbatim, which is independent of every constraint.
+Duplication, as reported in Tables~\ref{tab:bands} and \ref{tab:twofactor}, is
+the share of count-constrained responses that contain more list items than the item-count constraint requests. Responses on tasks carrying no item count are excluded from the denominator rather than counted as non-duplicates, so every duplication figure in this paper is conditional on a count being in force: the 91.2\% reported for \texttt{continue-turn} on qwen2.5:7b is computed over 1{,}302 of its 2{,}250 rows. In the prose stratum, where no task carries an item count, the measure is undefined and the reported figure is instead the share of responses in which some clause repeats an earlier clause verbatim, which is a different quantity on a different denominator and is never pooled with the list figures. On count-constrained tasks this is mechanically close to violating the
+item-count constraint: a doubled response fails by arithmetic. We therefore also measure
+duplication as the fraction of list items repeating an earlier item verbatim, which is
+independent of every constraint.
 
-Under that measure the overall coefficient is large (OR $0.05$ [$0.02$, $0.12$] on qwen,
+Under that measure the overall effect is strong (OR $0.05$ [$0.02$, $0.12$] on qwen,
 $0.03$ [$0.01$, $0.09$] on llama), but this is expected rather than evidential: 173 of our
 300 tasks carry a count, and on those a verbatim repeat still changes the count. The
 evidential test is the no-count subset, and there the models disagree
@@ -132,33 +138,31 @@ evidential test is the no-count subset, and there the models disagree
 \centering\small
 \begin{tabular}{lrr}
 \toprule
-no-count subset & qwen ($n{=}6636$) & llama ($n{=}3885$) \\
+no-count subset & qwen ($n{=}6{,}636$) & llama ($n{=}3{,}885$) \\
 \midrule
 retracted fraction & 4.39 [2.65, 7.28] & 1.29 [0.84, 1.99], $p{=}0.25$ \\
 repeated-line frac & 0.97 [0.33, 2.84], $p{=}0.96$ & 0.04 [0.01, 0.12] \\
 \bottomrule
 \end{tabular}
-\caption{Logistic coefficients on the subset carrying no item-count constraint, where the
-duplication measure is not mechanically tied to the outcome. The two models disagree about
-which factor dominates; we report the disagreement rather than the model that suits the
-argument.}
+\caption{Odds ratios from the logistic model on the subset carrying no item-count
+constraint, where the duplication measure is not mechanically tied to the outcome. The two
+models disagree about which factor dominates.}
 \label{tab:nocount}
 \end{table*}
 
 On qwen, retraction carries the effect and verbatim repetition is inert once no constraint
 is counting. On llama the reverse holds: repetition remains strongly predictive while
 retraction is not significant. The two models agree that both factors matter overall and
-disagree about which dominates when nothing counts. We report this rather than adopting the
-model that suits the narrative.
+disagree about which dominates when nothing counts. We report the disagreement as found.
 
 What is common to both, and to the full-sample fits, is that retraction retains a
 substantial effect with duplication in the model (OR 5.54 and 6.36). Duplication is the main
 channel through which partial retention hurts; it is not the only one.
 
-\subsection{Policy names are not retraction costs}
+\subsection{Realised retraction by policy and cut point}
 \label{sec:realized}
 
-Because retraction is operative, the realized fraction matters more than the label, and the
+Because retraction is operative, the realised fraction matters more than the label, and the
 two diverge sharply at early cuts (Table~\ref{tab:realized}).
 
 \begin{table}[t]
@@ -173,27 +177,26 @@ rewind-line, $0.25$ & 0.04 & 0.33 & 1.00 & 1.00 \\
 rewind-line, $0.75$ & 0.02 & 0.14 & 0.22 & 1.00 \\
 \bottomrule
 \end{tabular}
-\caption{What the rewind policies actually retract, against what their names imply. At the
-earliest cut \texttt{rewind-half} retracts a median of everything, because with few
-completed items to halve $\lfloor n/2 \rfloor$ collapses to zero kept.}
+\caption{Realised retracted fraction for the rewind policies on qwen, by cut point (p75:
+75th percentile). At the earliest cut \texttt{rewind-half} retracts a median of everything,
+because with few completed items to halve $\lfloor n/2 \rfloor$ collapses to zero kept.}
 \label{tab:realized}
 \end{table}
 
-At the earliest cut \texttt{rewind-half} retracts a median of everything, not half: with few
-completed items to halve, $\lfloor n/2 \rfloor$ collapses to zero kept. Its near-ceiling
-score at that cut (\S\ref{sec:h3}) is therefore not evidence that a cheap policy can reach
-the ceiling; it is a restart under another name. Realized fractions are reported alongside
-every policy label for this reason.
+At the earliest cut the median realised fraction for \texttt{rewind-half} is 1.00, not one
+half. Its near-ceiling score at that cut (\S\ref{sec:h3}) is therefore not evidence that a
+cheap policy can reach the ceiling; it is a restart under another name. Realised fractions
+are reported alongside every policy label for this reason.
 
-\subsection{A formatting artefact, in the conservative direction}
+\subsection{Sensitivity to the bullet-marker requirement}
 \label{sec:marker}
 
 Our item counter requires a bullet marker, so three unmarked lines count as zero items where
-a reader would see three. If failures were concentrated in that gap, the headline would be
-partly an artefact of formatting.
+a reader would see three. If failures were concentrated in that gap, the main result would
+be partly an artefact of formatting.
 
 Counting every non-empty line as an item, the most permissive reading and hence an upper
-bound, 2.4\% of failures would flip to passes (160 of 6{,}673). The share is uneven: 0.1\%
+bound, 2.4\% of failures would become passes (160 of 6{,}673). The share is uneven: 0.1\%
 for \texttt{continue-turn} against 24.4\% for \texttt{restart-merged}, whose failures are
 few and disproportionately formatting. Relaxing markers would therefore raise the ceiling
 from 90.0\% to 92.4\% while \texttt{continue-turn} moves only to 32.7\%, widening
