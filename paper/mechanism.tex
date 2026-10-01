@@ -123,11 +123,17 @@ that reduces it without incurring retraction.
 
 Two cautions apply to measuring duplication, because the obvious measure is partly circular.
 
-Duplication, as reported in Tables~\ref{tab:bands} and \ref{tab:twofactor}, is
-the share of count-constrained responses that contain more list items than the item-count constraint requests. Responses on tasks carrying no item count are excluded from the denominator rather than counted as non-duplicates, so every duplication figure in this paper is conditional on a count being in force: the 91.2\% reported for \texttt{continue-turn} on qwen2.5:7b is computed over 1{,}302 of its 2{,}250 rows. In the prose stratum, where no task carries an item count, the measure is undefined and the reported figure is instead the share of responses in which some clause repeats an earlier clause verbatim, which is a different quantity on a different denominator and is never pooled with the list figures. On count-constrained tasks this is mechanically close to violating the
-item-count constraint: a doubled response fails by arithmetic. We therefore also measure
-duplication as the fraction of list items repeating an earlier item verbatim, which is
-independent of every constraint.
+Duplication, as reported in Tables~\ref{tab:bands} and \ref{tab:twofactor}, is the share of
+count-constrained responses that contain more list items than the item-count constraint
+requests. Responses on tasks carrying no item count are excluded from the denominator rather
+than counted as non-duplicates, so every duplication figure in this paper is conditional on
+a count being in force: the 91.2\% reported for \texttt{continue-turn} on qwen2.5:7b is
+computed over 1{,}302 of its 2{,}250 rows. In the prose stratum, where no task carries an
+item count, the measure is undefined; re-emission there is measured by prefix echo
+(\S\ref{sec:proseecho}). On count-constrained tasks the list measure is mechanically close
+to violating the item-count constraint: a doubled response fails by arithmetic. We therefore
+also measure duplication as the fraction of list items repeating an earlier item verbatim,
+which is independent of every constraint.
 
 Under that measure the overall effect is strong (OR $0.05$ [$0.02$, $0.12$] on qwen,
 $0.03$ [$0.01$, $0.09$] on llama), but this is expected rather than evidential: 173 of our

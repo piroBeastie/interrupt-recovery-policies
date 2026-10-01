@@ -39,9 +39,10 @@ The consequence is a failure of measurement rather than a change in ranking. Und
 scoring the difference between the naive policy and the ceiling on llama3.1:8b is $+1.2$
 points with a 95\% interval of [$-2.3$, $+4.9$], which is statistically indistinguishable
 from zero. An evaluation conducted under that rule would find no reason to prefer restarting,
-and would select a policy that delivers duplicated output on 96.4\% of interruptions. We
-pre-registered the stronger claim that the accounting rule reverses the ranking outright; it
-does not, and we report that outcome (\S\ref{sec:h0}). What replicates across models is that
+and would select a policy that delivers duplicated output on 96.4\% of the interruptions
+where an item count is in force. We pre-registered the stronger claim that the accounting
+rule reverses the ranking outright; it does not, and we report that outcome
+(\S\ref{sec:h0}). What replicates across models is that
 last-turn scoring shrinks a deficit of roughly sixty points to one of a few points, and on
 llama3.1:8b and the small-model baseline removes it from view entirely.
 
@@ -85,7 +86,7 @@ Three of six pre-registered hypotheses were not supported, and we report them as
 larger models disagree about which constraints drive it (\S\ref{sec:itemcount}). All three
 models are 4-bit quantised and 8B parameters or smaller. Every numerical result in this paper
 is produced by a single analysis script over two declared populations, the list stratum and
-the prose stratum, which are never pooled. A checker verifies each figure in the body of the
-paper against that script's output, with a documented list of exceptions for figures quoted
+the prose stratum, which are never pooled. A checker verifies each number in the body of the
+paper against that script's output, with a documented list of exceptions for numbers quoted
 from cited work and for the description of the apparatus; the appendix is generated from the
 same script and from the task definitions.
