@@ -10,7 +10,8 @@ open-weight models, scored with rule-checkable constraints.
 
 The headline is about measurement rather than ranking: **scoring the model's newest turn
 instead of the text the user actually received hides a 54–64 point deficit**, and on
-llama3.1:8b it makes the cheapest policy statistically indistinguishable from the best one.
+llama3.1:8b it makes the naive policy, which keeps the partial answer and continues in a
+new turn, statistically indistinguishable from the best one.
 
 Paper: `paper/main.pdf` (built from `paper/main.tex`).
 

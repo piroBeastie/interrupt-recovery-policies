@@ -10,7 +10,8 @@ the tokens already generated? Every deployed system chooses silently. Nobody has
 We compare recovery policies on correctness AND on user-visible cost (already-shown text
 that gets retracted, tokens regenerated), and we show that the accounting rule (score
 everything the user received vs. only the last turn) HIDES a 54-64 point deficit and makes
-the cheapest policy look statistically indistinguishable from the ceiling.
+the naive policy (keep the partial answer, continue in a new turn) look statistically
+indistinguishable from the ceiling.
 
 NOTE, 2026-09-27 (edited with the user's authorisation, relayed via the reviewer): this
 sentence previously read "changes which policy wins". That is H0 verbatim, and **H0 failed
@@ -20,6 +21,11 @@ llama3.1:8b the difference under last-turn scoring is +1.2 [-2.3, +4.9], statist
 indistinguishable from zero, while the same comparison on everything the user received is
 -63.9 [-67.9, -59.8]. Do not reintroduce the old wording anywhere; `paper/results.tex` is
 titled "H0: the ranking does not reverse" for this reason.
+
+NOTE, 2026-10-01: "cheapest policy" above was corrected to "naive policy". An independent
+audit found continue-turn called the cheapest policy five times across the paper when Table 4
+ranks it third under KV-reuse accounting and fifth under no-cache; continue-inline is the
+cheap one. The paper now uses "naive policy", defined in Section 4.
 
 Novelty was verified on 2026-09-20. Nearest prior work — cite these, do not re-search:
 - EchoChain (arXiv 2604.16456): 3 failure modes (contextual inertia, interruption amnesia,
