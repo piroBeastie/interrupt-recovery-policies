@@ -241,7 +241,9 @@ model, on 66 collaborative pairs.
 
 \subsection{H5: the restart pair}
 
-H5 predicted that H5 predicted that \texttt{restart-with-trace} is dominated by \texttt{restart-merged} on both accuracy and tokens: the same retraction cost, more tokens, and no better accuracy. On cost the prediction holds: \texttt{restart-with-trace}
+H5 predicted that \texttt{restart-with-trace} is dominated by \texttt{restart-merged} on
+both accuracy and tokens: the same retraction cost, more tokens, and no better accuracy. On
+cost the prediction holds: \texttt{restart-with-trace}
 is the more expensive of the two restart policies under both accountings on both models, and
 under KV-reuse accounting it is the most expensive policy in the study
 (Table~\ref{tab:cost}). On accuracy the models disagree: it is marginally better than
@@ -326,11 +328,14 @@ Prompt cost is deterministic tokenisation of the reconstructed prompt; generated
 from the server's own counter. Table~\ref{tab:cost} reports both accountings. Under no-cache
 accounting, where every prompt token is evaluated, \texttt{restart-merged} is the cheapest
 policy on both models. Under KV-reuse accounting, which charges only tokens not already
-cached at the moment of interruption, it drops to fifth on both, because the continue and
-rewind families re-send almost nothing they have not already paid for while a merged request
-diverges from the cached prefix immediately. Any claim that a recovery policy is cheap must
-therefore specify its accounting: under no-cache accounting restarting appears
-compute-dominant, and under KV-reuse accounting it does not.
+cached at the moment of interruption, it drops to fifth on both (on llama the policies in
+second to fifth place lie within two tokens of one another, so that order is a near-tie),
+because the continue and rewind families re-send almost nothing they have not already
+paid for while a merged request diverges from the cached prefix immediately. Any claim that
+a recovery policy is cheap must therefore specify its accounting: under no-cache accounting
+restarting appears compute-dominant, and under KV-reuse accounting it does not. Costs are
+means over interrupted generations and are reported without intervals; the rank statements
+above rest on the large gaps, not on the near-tie.
 
 \subsection{Task-mix dependence}
 \label{sec:itemcount}

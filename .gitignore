@@ -12,7 +12,7 @@ paper/*.blg
 paper/*.toc
 paper/references.bib.bak
 
-# Raw generations are 315 MB and ship as a release asset, not in the tree.
+# Raw generations are 342 MB across 34 files and ship as a release asset, not in the tree.
 # The canonical analysis output IS committed -- it is what every document quotes.
 results/*.jsonl
 !results/canonical_*.txt
@@ -41,6 +41,9 @@ STATUS.md
 WORKSHOP_CUT.md
 rewrite_v2/
 results/preREVIEW9_*
+
+# The upload zip is a build product; dist/arxiv/ itself is tracked and is the bundle.
+dist/arxiv_submission.zip
 
 # Superseded drafts. They carry the claims the 2026-10-01 audit found false ("the cheapest
 # policy", "most expensive under both accountings", the dup-based prose shares). A reader who
