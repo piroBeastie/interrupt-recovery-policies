@@ -48,6 +48,8 @@ eedcheck macro deleted (reviewer)
 2026-10-01  duplication measure documented: computed ONLY on count-constrained rows, 1,302 of 2,250 for qwen continue-turn; the circularity is total within that population (Claude)
 2026-10-01  bands without continue-inline: partial is AHEAD of none on both models, so the "worse than none" framing is withdrawn (Claude)
 2026-10-01  two claims about our own checker were overstated; both corrected to what it does (Claude)
+2026-10-01  "cheapest policy" survived REVIEW_9 defect #2 in two tracked files outside the paper (README.md, CLAUDE.md); both corrected to "naive policy", CLAUDE.md carries a dated note (Claude)
+2026-10-01  OPEN for reviewer: Section 5.8 says `restart-merged` "drops to fifth" under KV-reuse. True on both models, but on llama ranks 2-5 span 1.6 tokens and no cost interval is reported anywhere. Options (a) and (b) below. Recommendation (a). (Claude)
 2026-09-20  19:49 Q3 answered: YES to the full 1.5B grid, queued after continue-inline on both main models. Phase 3 and 4 proceed without waiting for it (reviewer)
 2026-09-20  19:49 Q4 answered: keep restart-with-trace; its domination is now H5, a reportable negative result (reviewer)
 2026-09-20  19:49 item 7: compute cost re-based on deterministic llama_cpp tokenisation of the GGUF vocab, reported under no-cache AND KV-reuse accountings (reviewer)
@@ -1154,6 +1156,32 @@ honouring the dropped rule anyway is recorded as `dropped_still_held` — inform
 not a failure. Retraction rows should be read from a 2-way table, not the 4-way one.
 
 ---
+
+## Open — the cost table reports no dispersion, 2026-10-01
+
+Found while verifying the one surviving "cheapest" claim after the REVIEW_9 corrections. The
+sentence in Section 5.8 is **true**: `restart-merged` is the minimum under no-cache on both
+models (138.1 and 172.6) and fifth under KV-reuse on both (82.6 and 136.5). Checked against
+Table 4 directly.
+
+But on llama the four policies in places 2 to 5 under KV-reuse are 134.9, 136.1, 136.2 and
+136.5 — a spread of **1.6 tokens**. The rank is correct and the paper's actual claim is
+unaffected, since `restart-merged` goes from cheapest to 63 tokens above the cheapest. What
+is missing is any statement of dispersion: `cost_table` accumulates sums and counts only, so
+no interval is computed for any cost figure, and nothing in the paper says so. A referee can
+reasonably ask why ranks are asserted on a table with no error bars.
+
+- **(a) One clause, no new computation.** Say in Section 5.8 that the KV-reuse ordering among
+  the middle policies on llama is a near-tie, and that cost figures are reported as means
+  without intervals. Changes no number and no table. **Recommended**: the claim the section
+  rests on is the 63-token move, not the rank.
+- **(b) Add task-clustered intervals to Table 4.** A re-derivation from existing rows, no new
+  generations, the same class as the three blocks REVIEW_9 added. Costs a change to
+  `cost_table` to keep per-task values, a bootstrap, and either two more columns or a
+  footnote; Table 4 is already a `table*` at seven rows by four numeric columns, so width
+  needs measuring before committing to columns.
+
+Not picked. Per CLAUDE.md both options are recorded here for the reviewer.
 
 ## Open — need the user's answer
 
