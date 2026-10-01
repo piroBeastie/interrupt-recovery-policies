@@ -1,0 +1,155 @@
+\section{Testbed}
+\label{sec:testbed}
+
+Measuring recovery policies requires a task where the correct answer is decidable after an
+interruption has changed what ``correct'' means. We build on the verifiable-constraint
+approach of \citet{ifeval} and \citet{ifbench}, extended so that constraints can be added,
+revised, or retracted mid-response.
+
+\subsection{Tasks}
+
+Each task pairs a short generative request with three constraints. We generate 300 tasks
+deterministically from a single integer seed: six domains (travel, study, food, career, home,
+fitness), ten topics per domain, and five constraint combinations per topic. The generator is
+reproducible, in that regenerating from the seed yields the task file byte for byte, and the
+released \texttt{tasks.jsonl} is the exact input to every run reported here.
+
+\paragraph{Constraint types.} There are seven types, all rule-checkable: exact item count,
+required keyword, forbidden word, word limit, casing (all lowercase or initial capitals),
+closing phrase, and response language. Each occupies an axis, and a task never carries two
+constraints on the same axis, so no task is self-contradictory by construction. Language is
+additionally held apart from the lexical axes, since requiring an English keyword inside a
+Spanish answer is not a meaningful instruction.
+
+\paragraph{List format is a property of the testbed, not a constraint.} Every prompt asks
+for a bulleted list. This is forced rather than chosen. The rewind policies of
+\S\ref{sec:policies} are undefined without line boundaries, and in an earlier iteration
+without this requirement \texttt{rewind-line} kept nothing at all on 40\% of prose responses,
+silently degenerating into an unmerged restart. Fixing the format makes the rewind family
+well defined at the cost of narrowing the response space; the Limitations section states the
+consequence.
+
+\paragraph{Word limits carry headroom.} A task requiring ``exactly 3 items'' and ``at most
+36 words'' would become unsatisfiable the instant a revision asked for 5 items, and the
+resulting failure would measure task design rather than recovery. Limits are therefore
+computed as $(n+2) \times 12$ words, covering the largest count any revision can produce.
+
+\subsection{Interruptions}
+
+We adopt the taxonomy of \citet{interruptbench} unchanged. Every task carries one
+interruption of each type. An additive interruption introduces a new constraint on a
+previously unused axis. A revision changes the value of an existing constraint on the same
+axis. A retraction withdraws an existing constraint. Each is delivered as a short mid-stream
+utterance (``Wait, actually: give exactly 5 items\ldots'').
+
+\paragraph{The interruption point.} We generate the uninterrupted response once per task,
+then cut it at 25\%, 50\% and 75\% of its length. The prefix up to the cut is the text the
+user is deemed to have already seen. Cutting is by whitespace word rather than by model
+token: Ollama exposes no tokenizer endpoint, and shipping a second tokenizer risks
+disagreeing with the served weights. The approximation is deterministic and differs from true
+tokens by a small constant factor.
+
+\subsection{Scoring}
+\label{sec:metrics}
+
+\paragraph{Two texts, two verdicts.} After an interruption there are two candidate objects
+to score, and the distinction is the paper's central methodological point
+(\S\ref{sec:accounting}). The effective response is everything the user received: the
+surviving prefix concatenated with whatever the model generated next. The last turn is only
+the newly generated text. Every row is scored both ways.
+
+\paragraph{Failure labels.} Following \citet{echochain}, a scored response is labelled pass;
+inertia, meaning the update was ignored while pre-existing constraints hold; displacement,
+meaning the update was applied but a pre-existing constraint broke; or both.
+
+\paragraph{Retraction.} A retracted constraint becomes a don't-care and all others must
+hold. Withdrawing a requirement cannot itself be failed, so for retraction the update is
+vacuously satisfied and only pass and displacement are reachable. Whether the model went on
+honouring the dropped rule anyway is recorded separately as informative but not a failure.
+
+\paragraph{No model judge.} Every constraint is checked by code. This is not only a matter
+of cost: a judge model evaluating an interrupted response would be subject to the same
+confusion the study is about, and would be least reliable exactly where the phenomenon is
+strongest.
+
+\subsection{Models and generation}
+
+We evaluate \texttt{qwen2.5:7b-instruct} and \texttt{llama3.1:8b-instruct}, both
+\mbox{4-bit} quantized (Q4\_K\_M), served by Ollama 0.34.2 on a single consumer GPU
+(RTX 4060 Laptop, 8\,GB), with \texttt{qwen2.5:1.5b-instruct} as a small-model baseline.
+Decoding is greedy with a fixed seed. Generation is capped at 300 new tokens for qwen and 600
+for llama; the llama cap was raised after it truncated 4.0\% of responses at 300, while qwen
+reached the lower cap on 0.1\% of rows.
+
+\paragraph{Grid.} Per model, 300 tasks $\times$ (1 base $+$ 3 interruption types $\times$ 3
+cut points $\times$ 7 policies) $= 19{,}200$ distinct cells. The runs produce 19{,}500
+generations, because \texttt{continue-inline} was added after the six-policy grid had already
+run and was executed as a second pass, which regenerates the 300 base responses:
+$16{,}500 + 3{,}000$. Within a pass, a base response is generated once per task and reused
+across every cut, type and policy.
+
+The 300 duplicate base generations are not redundant bookkeeping, and we flag them because
+they have a consequence. Generation is not bit-reproducible across sessions
+(\S\ref{sec:instrument}), so the two passes disagree on a handful of base verdicts, 250
+against 245 of 300 on qwen2.5:7b. Whichever file defined the base-pass restriction would
+therefore set the analysis population. We define it from the main pass only, once, and the
+analysis script asserts it. Taking base rows from whichever file happened to load last is a
+defect we found and corrected rather than a hypothetical.
+
+\subsection{Instrument checks}
+\label{sec:instrument}
+
+Four properties of the harness were measured rather than assumed, because each would have
+corrupted results silently.
+
+\paragraph{Assistant-turn continuation.} The continue and rewind policies pass the surviving
+prefix as an assistant turn. We verified that the server continues such a turn rather than
+closing it and starting fresh.
+
+\paragraph{Prompt reconstruction.} Compute cost is computed by tokenising the reconstructed
+prompt against the served GGUF vocabulary, rather than reading the server's own
+\texttt{prompt\_eval\_count}, which nets out whatever its prefix cache happened to hold and
+so varies with what ran before. Reconstructing the chat template by hand initially came out
+21 tokens short on every qwen row, a constant offset traced to a default system prompt
+injected from the model file. With it included the reconstruction matches the server exactly
+on 240/240 qwen rows and 190/190 llama rows.
+
+\paragraph{Raw-prompt agreement.} \texttt{continue-inline} bypasses the chat API and sends a
+hand-built prompt, which must reproduce the chat API's own rendering exactly up to the splice
+point, or the policy differs from \texttt{continue-turn} in more than splice position. We
+check this by tokenising both prompts for the same task and asserting that the first
+differing token is at the splice. Two versions of the raw template failed this check before
+the reported runs, one per model family: the qwen template omitted the default system prompt,
+and the llama template omitted the beginning-of-text token that the chat API prepends. The
+second was exposed by the KV-reuse cost accounting, which showed zero shared prefix on llama
+alone. Both templates were corrected and the affected passes re-run; the confounded runs are
+retained and reported as ablations in Appendix~\ref{sec:appendix-nosys}.
+
+\paragraph{Completeness.} Each results file is gated before analysis: every
+$(\text{task}, \text{type}, \text{policy}, \text{cut})$ cell present exactly once, no empty
+generations, provenance single-valued, and maximum prompt length below the context window
+(266 and 384 tokens against 4{,}096, so no response was silently truncated by context). All
+runs reported here pass at 100.00\%.
+
+\subsection{Verifier validation}
+
+Rule-based scoring is only as good as the rules. We drew 50 effective responses stratified
+over policy and failure label, hid the policy and the rule-based verdict, and had them
+labelled against a rubric stating exactly what each verifier checks. Agreement was 49/50
+(98.0\%); post-stratified to population cell frequencies, 99.7\%.
+
+The single disagreement was a verifier defect rather than a labelling slip. Correct German
+output was scored as not German because the German function word \emph{an} is also the
+English indefinite article: the two languages tied on stopword ratio and the tie was broken
+alphabetically. The word lists were expanded and exact ties now return no verdict; three
+regression tests cover the case. Rescoring the stored text under the corrected verifier moved
+verdicts on 0.18\% to 1.27\% of rows and no reported figure by more than 0.5 points.
+
+We report the pre-fix figure of 49/50. Under the corrected verifier the disagreement resolves
+and agreement is 50/50, but quoting that would be circular, since it scores agreement against
+the verifier the disagreement itself produced.
+
+What this establishes is narrower than it may appear, and the Limitations section states it:
+the verifiers implement the constraint semantics as specified. It is not a measure of
+agreement with an unguided human reading, and the gap between the two is reported separately
+(\S\ref{sec:marker}).

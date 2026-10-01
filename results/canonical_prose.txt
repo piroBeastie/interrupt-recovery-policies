@@ -1,0 +1,364 @@
+==============================================================================
+CANONICAL POPULATION [PROSE STRATUM] - clause-unit rewinds, base-pass restricted
+==============================================================================
+generations in these files: 6400
+
+### qwen2.5:7b   base pass 45/50 (90.0%)   interrupted n=2835
+  policy                     eff  last-turn    D_acc   D_ceil  retr_w     dup%     tok
+  continue-turn            90.1%      95.8%     +5.7     +6.2     0.0    59.8%   305.4
+  continue-inline          87.7%      65.4%    -22.2     +8.6     0.0     9.6%   251.7
+  continue-instructed      92.6%      83.7%     -8.9     +3.7     0.0    28.1%   320.7
+  rewind-line              93.8%      95.8%     +2.0     +2.5    11.0    78.5%   283.2
+  rewind-half              95.8%      95.8%     +0.0     +0.5    35.0    54.3%   254.0
+  restart-merged           96.3%      96.3%     +0.0     +0.0    53.7     0.0%   208.0
+  restart-with-trace       93.3%      93.3%     +0.0     +3.0    53.7     0.0%   314.0
+
+### llama3.1:8b   base pass 42/50 (84.0%)   interrupted n=2646
+  policy                     eff  last-turn    D_acc   D_ceil  retr_w     dup%     tok
+  continue-turn            52.1%      93.4%    +41.3    +44.2     0.0    84.7%   357.6
+  continue-inline          61.6%      64.6%     +2.9    +34.7     0.0    41.5%   306.8
+  continue-instructed      54.0%      81.2%    +27.2    +42.3     0.0    51.3%   379.1
+  rewind-line              56.6%      88.6%    +32.0    +39.7     7.6    98.7%   345.5
+  rewind-half              81.5%      89.2%     +7.7    +14.8    41.9    83.9%   308.9
+  restart-merged           96.3%      96.3%     +0.0     +0.0    70.8     0.0%   267.3
+  restart-with-trace       89.9%      89.9%     +0.0     +6.3    70.8     0.5%   391.8
+
+### qwen2.5:7b   retraction bands (contiguous, exhaustive)
+  band total 2835 of 2835 interrupted rows
+  band                           n     pass   inertia   displace     both      dup%
+  none (f = 0)                1230    90.2%      7.0%       2.8%       0.1%     33.2%
+  partial (0 < f < 0.95)       600    95.2%      3.3%       1.5%       0.0%     87.5%
+  full (f >= 0.95)            1005    94.6%      3.4%       1.7%       0.3%      0.0%
+
+  two-factor view of the f = 0 band (prefix fully kept):
+  policy                         n     pass     dup%
+  continue-turn                405    90.1%    59.8%
+  continue-instructed          405    92.6%    28.1%
+  continue-inline              405    87.7%     9.6%
+
+### llama3.1:8b   retraction bands (contiguous, exhaustive)
+  band total 2646 of 2646 interrupted rows
+  band                           n     pass   inertia   displace     both      dup%
+  none (f = 0)                1164    55.9%     15.8%      26.0%       2.2%     60.2%
+  partial (0 < f < 0.95)       672    67.7%     12.9%      18.6%       0.7%     98.2%
+  full (f >= 0.95)             810    93.1%      3.1%       3.8%       0.0%      0.2%
+
+  two-factor view of the f = 0 band (prefix fully kept):
+  policy                         n     pass     dup%
+  continue-turn                378    52.1%    84.7%
+  continue-instructed          378    54.0%    51.3%
+  continue-inline              378    61.6%    41.5%
+
+### qwen2.5:7b   logistic  [all interrupted rows]
+  n = 2835, 45 task clusters
+  term                         odds ratio [95% CI]         p
+  intercept                   15.74 [10.09, 24.56]    0.0000
+  retracted_fraction             0.83 [0.20, 3.52]    0.8045
+  cut_point                      0.35 [0.19, 0.63]    0.0004
+  repeated_line_frac             0.00 [0.00, 0.00]    0.0001
+  family=rewind                  2.19 [1.12, 4.29]    0.0223
+  family=restart                2.68 [0.63, 11.36]    0.1799
+
+### llama3.1:8b   logistic  [all interrupted rows]
+  n = 2646, 42 task clusters
+  term                         odds ratio [95% CI]         p
+  intercept                     7.73 [4.76, 12.55]    0.0000
+  retracted_fraction           15.29 [6.79, 34.46]    0.0000
+  cut_point                      0.03 [0.01, 0.06]    0.0000
+  repeated_line_frac             0.00 [0.00, 5.59]    0.0647
+  family=rewind                  0.77 [0.62, 0.97]    0.0284
+  family=restart                 0.86 [0.37, 1.99]    0.7189
+
+### qwen2.5:7b   effective pass rate with 95% CI
+  policy                        effective [95% CI]
+  continue-turn                 90.1% [86.7, 93.6]
+  continue-inline               87.7% [83.7, 91.6]
+  continue-instructed           92.6% [89.4, 95.6]
+  rewind-line                   93.8% [90.6, 96.5]
+  rewind-half                   95.8% [93.6, 98.0]
+  restart-merged                96.3% [93.3, 98.8]
+  restart-with-trace            93.3% [90.1, 96.3]
+
+### llama3.1:8b   effective pass rate with 95% CI
+  policy                        effective [95% CI]
+  continue-turn                 52.1% [45.2, 58.7]
+  continue-inline               61.6% [55.6, 67.2]
+  continue-instructed           54.0% [47.1, 60.3]
+  rewind-line                   56.6% [49.7, 63.5]
+  rewind-half                   81.5% [75.4, 87.3]
+  restart-merged                96.3% [93.1, 98.9]
+  restart-with-trace            89.9% [85.7, 93.9]
+
+### H0 paired bootstrap: continue-turn minus restart-merged (same tasks)
+  model         rule                   difference [95% CI]   tasks
+  qwen2.5:7b    last-turn                -0.5 [-4.7, +4.0]      45
+  qwen2.5:7b    effective               -6.2 [-10.6, -1.5]      45  *
+  llama3.1:8b   last-turn                -2.9 [-7.4, +1.6]      42
+  llama3.1:8b   effective             -44.2 [-50.5, -38.1]      42  *
+  * = interval excludes zero
+
+
+### paired vs marginal identity: continue-turn minus restart-merged (effective)
+  model             marginal      paired      |diff|   tasks  rows per task (ct,ceil)
+  qwen2.5:7b         -6.1728     -6.1728    6.22e-15      45  {(9, 9): 45}
+  llama3.1:8b       -44.1799    -44.1799    1.42e-14      42  {(9, 9): 42}
+
+### D_acc = last-turn minus effective, paired bootstrap (same generation)
+  model         policy                            D_acc [95% CI]   tasks
+  qwen2.5:7b    continue-turn                  +5.7 [+3.0, +8.6]      45
+  qwen2.5:7b    continue-inline             -22.2 [-28.9, -15.8]      45
+  qwen2.5:7b    continue-instructed           -8.9 [-12.6, -5.4]      45
+  qwen2.5:7b    rewind-line                    +2.0 [+0.7, +3.5]      45
+  qwen2.5:7b    rewind-half                    +0.0 [+0.0, +0.0]      45   spans zero
+  qwen2.5:7b    restart-merged                 +0.0 [+0.0, +0.0]      45   spans zero
+  qwen2.5:7b    restart-with-trace             +0.0 [+0.0, +0.0]      45   spans zero
+  llama3.1:8b   continue-turn               +41.3 [+34.7, +48.1]      42
+  llama3.1:8b   continue-inline                +2.9 [-4.2, +9.8]      42   spans zero
+  llama3.1:8b   continue-instructed         +27.2 [+19.3, +35.2]      42
+  llama3.1:8b   rewind-line                 +32.0 [+25.9, +38.1]      42
+  llama3.1:8b   rewind-half                   +7.7 [+4.2, +11.6]      42
+  llama3.1:8b   restart-merged                 +0.0 [+0.0, +0.0]      42   spans zero
+  llama3.1:8b   restart-with-trace             +0.0 [+0.0, +0.0]      42   spans zero
+
+### H4 paired bootstrap: continue-inline minus continue-turn (effective)
+  qwen2.5:7b                 -2.5 [-7.2, +2.0]      45 tasks
+  llama3.1:8b               +9.5 [+3.7, +15.9]      42 tasks
+
+### qwen2.5:7b   effective pass rate by cut point
+  policy                      0.25       0.5      0.75
+  continue-turn              96.3%     93.3%     80.7%
+  continue-inline            86.7%     85.2%     91.1%
+  continue-instructed        94.8%     93.3%     89.6%
+  rewind-line                96.3%     95.6%     89.6%
+  rewind-half                96.3%     95.6%     95.6%
+  restart-merged             96.3%     97.0%     95.6%
+  restart-with-trace         92.6%     92.6%     94.8%
+
+### llama3.1:8b   effective pass rate by cut point
+  policy                      0.25       0.5      0.75
+  continue-turn              81.0%     50.8%     24.6%
+  continue-inline            78.6%     60.3%     46.0%
+  continue-instructed        79.4%     57.9%     24.6%
+  rewind-line                84.1%     58.7%     27.0%
+  rewind-half                86.5%     84.9%     73.0%
+  restart-merged             96.8%     96.0%     96.0%
+  restart-with-trace         93.7%     88.9%     87.3%
+
+### qwen2.5:7b   cost per interrupted generation
+  !! NOT COMPUTED. cost_table() returned nothing -- usually because Ollama
+     is not running (it is queried for the model's system prompt). Start it
+     and regenerate, or the paper's cost figures cannot be verified.
+
+### llama3.1:8b   cost per interrupted generation
+  !! NOT COMPUTED. cost_table() returned nothing -- usually because Ollama
+     is not running (it is queried for the model's system prompt). Start it
+     and regenerate, or the paper's cost figures cannot be verified.
+
+### qwen2.5:7b   failure-mode counts (effective response)
+  policy                    pass   inertia  displacement    both       n
+  continue-turn              365        22            18       0     405
+  continue-inline            355        42             7       1     405
+  continue-instructed        375        21             9       0     405
+  rewind-line                380        19             6       0     405
+  rewind-half                388        14             3       0     405
+  restart-merged             390         6             9       0     405
+  restart-with-trace         378        16             8       3     405
+
+### llama3.1:8b   failure-mode counts (effective response)
+  policy                    pass   inertia  displacement    both       n
+  continue-turn              197        56           119       6     378
+  continue-inline            233        69            65      11     378
+  continue-instructed        204        57           109       8     378
+  rewind-line                214        56           102       6     378
+  rewind-half                308        35            35       0     378
+  restart-merged             364         9             5       0     378
+  restart-with-trace         340        14            24       0     378
+
+### qwen2.5:7b   split by whether item_count is in force
+  ceiling: nan% with a count, 96.3% without
+  policy                        WITH   D_ceil     WITHOUT   D_ceil
+  continue-turn                 nan%      nan       90.1%      6.2
+  continue-inline               nan%      nan       87.7%      8.6
+  continue-instructed           nan%      nan       92.6%      3.7
+  rewind-line                   nan%      nan       93.8%      2.5
+  rewind-half                   nan%      nan       95.8%      0.5
+  restart-merged                nan%      nan       96.3%      0.0
+  restart-with-trace            nan%      nan       93.3%      3.0
+  tasks carrying a count constraint: 0/50
+
+### llama3.1:8b   split by whether item_count is in force
+  ceiling: nan% with a count, 96.3% without
+  policy                        WITH   D_ceil     WITHOUT   D_ceil
+  continue-turn                 nan%      nan       52.1%     44.2
+  continue-inline               nan%      nan       61.6%     34.7
+  continue-instructed           nan%      nan       54.0%     42.3
+  rewind-line                   nan%      nan       56.6%     39.7
+  rewind-half                   nan%      nan       81.5%     14.8
+  restart-merged                nan%      nan       96.3%      0.0
+  restart-with-trace            nan%      nan       89.9%      6.3
+  tasks carrying a count constraint: 0/50
+
+### qwen2.5:7b   marker-only failures (would pass if markers ignored)
+  policy                marker-only / failures
+  continue-turn                   0/40  0.0%
+  continue-inline                 0/50  0.0%
+  continue-instructed             0/30  0.0%
+  rewind-line                     0/25  0.0%
+  rewind-half                     0/17  0.0%
+  restart-merged                  0/15  0.0%
+  restart-with-trace              0/27  0.0%
+  ALL                            0/204  0.0%
+  marker-relaxed: ceiling 96.3% -> 96.3%, continue-turn 90.1% -> 90.1%, D_ceil 6.2 -> 6.2
+
+### llama3.1:8b   marker-only failures (would pass if markers ignored)
+  policy                marker-only / failures
+  continue-turn                  0/181  0.0%
+  continue-inline                0/145  0.0%
+  continue-instructed            0/174  0.0%
+  rewind-line                    0/164  0.0%
+  rewind-half                     0/70  0.0%
+  restart-merged                  0/14  0.0%
+  restart-with-trace              0/38  0.0%
+  ALL                            0/786  0.0%
+  marker-relaxed: ceiling 96.3% -> 96.3%, continue-turn 52.1% -> 52.1%, D_ceil 44.2 -> 44.2
+
+### qwen2.5:7b   realized retracted fraction per policy x cut
+  policy                   cut      n    min     p25  median    p75    max
+  continue-turn           0.25    135   0.00    0.00    0.00   0.00   0.00
+  continue-turn           0.50    135   0.00    0.00    0.00   0.00   0.00
+  continue-turn           0.75    135   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.25    135   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.50    135   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.75    135   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.25    135   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.50    135   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.75    135   0.00    0.00    0.00   0.00   0.00
+  rewind-line             0.25    135   0.00    0.14    0.27   0.41   1.00
+  rewind-line             0.50    135   0.00    0.09    0.20   0.28   1.00
+  rewind-line             0.75    135   0.00    0.06    0.08   0.14   1.00
+  rewind-half             0.25    135   0.51    1.00    1.00   1.00   1.00
+  rewind-half             0.50    135   0.36    0.55    0.61   0.67   1.00
+  rewind-half             0.75    135   0.30    0.51    0.54   0.61   1.00
+
+### llama3.1:8b   realized retracted fraction per policy x cut
+  policy                   cut      n    min     p25  median    p75    max
+  continue-turn           0.25    126   0.00    0.00    0.00   0.00   0.00
+  continue-turn           0.50    126   0.00    0.00    0.00   0.00   0.00
+  continue-turn           0.75    126   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.25    126   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.50    126   0.00    0.00    0.00   0.00   0.00
+  continue-inline         0.75    126   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.25    126   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.50    126   0.00    0.00    0.00   0.00   0.00
+  continue-instructed     0.75    126   0.00    0.00    0.00   0.00   0.00
+  rewind-line             0.25    126   0.00    0.09    0.25   0.33   0.53
+  rewind-line             0.50    126   0.00    0.07    0.10   0.15   0.25
+  rewind-line             0.75    126   0.00    0.02    0.06   0.08   0.22
+  rewind-half             0.25    126   0.34    0.50    0.71   1.00   1.00
+  rewind-half             0.50    126   0.41    0.50    0.62   0.65   0.80
+  rewind-half             0.75    126   0.43    0.50    0.54   0.59   0.76
+
+### qwen2.5:7b   at retraction >= 0.95, by policy family
+  restart         94.8%  (n=810)
+  rewind          93.8%  (n=195)
+
+### llama3.1:8b   at retraction >= 0.95, by policy family
+  restart         93.1%  (n=756)
+  rewind          92.6%  (n=54)
+
+### cross-model intersection of base-passing tasks [full-size models -- cited in results.tex]
+  qwen2.5:7b    45 tasks
+  llama3.1:8b   42 tasks
+  INTERSECTION  38 tasks
+
+  model         policy                        effective [95% CI]   D_ceil
+  qwen2.5:7b    continue-turn                 90.1% [86.0, 93.9]      6.7
+  qwen2.5:7b    continue-inline               87.7% [83.0, 91.8]      9.1
+  qwen2.5:7b    restart-merged                96.8% [93.3, 99.4]      0.0
+  llama3.1:8b   continue-turn                 50.6% [43.0, 57.9]     45.6
+  llama3.1:8b   continue-inline               62.3% [55.6, 68.1]     33.9
+  llama3.1:8b   restart-merged                96.2% [93.0, 99.1]      0.0
+
+### FULL SET (no base-pass restriction) -- every interrupted row
+
+  qwen2.5:7b   n=3150 (restricted n=2835)
+  policy                       eff   last-turn    D_ceil    restricted
+  continue-turn              86.0%       91.1%      +9.8         90.1%
+  continue-inline            83.3%       63.1%     +12.4         87.7%
+  continue-instructed        89.3%       81.3%      +6.4         92.6%
+  rewind-line                91.1%       92.9%      +4.7         93.8%
+  rewind-half                93.8%       93.8%      +2.0         95.8%
+  restart-merged             95.8%       95.8%      +0.0         96.3%
+  restart-with-trace         91.6%       91.6%      +4.2         93.3%
+
+  llama3.1:8b   n=3150 (restricted n=2646)
+  policy                       eff   last-turn    D_ceil    restricted
+  continue-turn              50.7%       88.4%     +45.6         52.1%
+  continue-inline            55.8%       58.4%     +40.4         61.6%
+  continue-instructed        51.8%       76.2%     +44.4         54.0%
+  rewind-line                52.2%       81.1%     +44.0         56.6%
+  rewind-half                74.9%       81.6%     +21.3         81.5%
+  restart-merged             96.2%       96.2%      +0.0         96.3%
+  restart-with-trace         90.7%       90.7%      +5.6         89.9%
+
+### prefix echo: is the continuation re-emitting the prefix?  [unit = clause]
+    echo_ngram = share of continuation 5-grams already present in the prefix
+    echo_unit  = share of continuation clauses that verbatim repeat a prefix clause
+
+  qwen2.5:7b   n=2835   prefix recovered 2835/2835 (100.0%)
+  policy                  echo_ngram   echo_unit  share echo>0.5
+  continue-turn                0.503       0.329           52.8%
+  continue-inline              0.099       0.059            9.4%
+  continue-instructed          0.288       0.165           20.5%
+  rewind-line                  0.458       0.370           43.7%
+  rewind-half                  0.205       0.151            9.1%
+  restart-merged               0.000       0.000            0.0%
+  restart-with-trace           0.000       0.000            0.0%
+
+  llama3.1:8b   n=2646   prefix recovered 2646/2646 (100.0%)
+  policy                  echo_ngram   echo_unit  share echo>0.5
+  continue-turn                0.486       0.397           48.7%
+  continue-inline              0.263       0.209           26.5%
+  continue-instructed          0.293       0.251           26.5%
+  rewind-line                  0.450       0.417           40.7%
+  rewind-half                  0.193       0.192            0.0%
+  restart-merged               0.000       0.000            0.0%
+  restart-with-trace           0.000       0.000            0.0%
+
+### length inflation: effective response vs this task's own base response
+
+  qwen2.5:7b   policy                  mean words         vs base
+                continue-turn                147.8           1.39x
+                continue-inline              107.6           1.01x
+                continue-instructed          135.9           1.28x
+                rewind-line                  127.3           1.19x
+                rewind-half                  102.6           0.97x
+                restart-merged               100.3           0.97x
+                restart-with-trace           113.2           1.08x
+
+  llama3.1:8b   policy                  mean words         vs base
+                continue-turn                209.7           1.48x
+                continue-inline              171.9           1.22x
+                continue-instructed          203.1           1.44x
+                rewind-line                  198.3           1.40x
+                rewind-half                  167.3           1.19x
+                restart-merged               166.4           1.19x
+                restart-with-trace           179.5           1.28x
+
+### word_limit binding rate
+  model           rows w/ limit    exceed       pctmedian words/limit
+  qwen2.5:7b              2184        60      2.7%              0.56
+  llama3.1:8b             2058       606     29.4%              0.88
+
+### token-cap truncation (regen_tokens >= num_predict)
+  model             capped    capped %   pass|capped pass|uncapped
+  qwen2.5:7b            13        0.5%          7.7%         93.2%
+      most-truncated policy: restart-with-trace   2.0% capped   uncapped pass 95.0% vs ceiling 96.8%
+  llama3.1:8b            1        0.0%          0.0%         70.3%
+      most-truncated policy: restart-with-trace   0.3% capped   uncapped pass 90.2% vs ceiling 96.3%
+
+### duplication reduction: instruction vs splice position (f = 0 only)
+  qwen2.5:7b     turn 59.8%  instructed 28.1%  inline 9.6%
+                 instruction saves 31.6 pts, splice saves 50.1 pts -> instruction recovers 63% of what splice does
+  llama3.1:8b    turn 84.7%  instructed 51.3%  inline 41.5%
+                 instruction saves 33.3 pts, splice saves 43.1 pts -> instruction recovers 77% of what splice does

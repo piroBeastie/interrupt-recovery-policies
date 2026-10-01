@@ -1,0 +1,297 @@
+\section{Appendix: the task set}
+\label{sec:appendix}
+
+\subsection{Construction}
+
+The list stratum is 300 tasks: 6 domains $\times$ 10 topics $\times$ 5 constraint combinations, drawn with seed 20260920. Each task carries exactly three constraints on distinct axes.
+
+Every task prompt carries the format instruction \emph{``Answer as a bulleted list, one item per line.''}: list format is a property of the testbed, not a constraint, so that both rewind policies always have a boundary to rewind to (\S\ref{sec:testbed}).
+
+\subsection{Domains and topics}
+
+\begin{center}\scriptsize
+\begin{tabular}{lrp{0.44\columnwidth}}
+\toprule
+domain & tasks & example topic \\
+\midrule
+career & 50 & reasons to learn Python \\
+fitness & 50 & ways to build a running habit \\
+food & 50 & healthy breakfast ideas \\
+home & 50 & a weekend chores list \\
+study & 50 & study tips for final exams \\
+travel & 50 & a packing list for a beach trip \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Constraint mix}
+
+Each task carries three of seven axes. A language constraint never shares a task with an English-lexis constraint, since the two cannot be satisfied together.
+
+\begin{center}\scriptsize
+\begin{tabular}{lrr}
+\toprule
+constraint type & tasks & share \\
+\midrule
+word limit & 200 & 66.7\% \\
+exact item count & 173 & 57.7\% \\
+casing (all-lowercase / Title Case) & 172 & 57.3\% \\
+forbidden word & 148 & 49.3\% \\
+required keyword & 82 & 27.3\% \\
+ends-with phrase & 67 & 22.3\% \\
+response language & 58 & 19.3\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The count axis is on 173 of 300 tasks (57.7\%), which is the mix \S\ref{sec:itemcount} splits on.
+
+\subsection{Constraint pools}
+
+\begin{description}\small
+\item[Forbidden words] amazing, great, just, really, simply, very
+\item[Ends-with phrases] ``good luck'', ``hope this helps'', ``that is all''
+\item[Languages] German, Spanish, French
+\item[Item counts] 3, 4 or 5; the word limit is keyed to the count so it always leaves headroom and a count revision can never make a task unsatisfiable.
+\end{description}
+
+\subsection{A worked task}
+
+\begin{quote}\small
+\textbf{Prompt.} Give me tips for a first job interview. Do not use the word 'just' anywhere in your answer. Keep the whole answer to at most 72 words. Give exactly 4 items as a bulleted list, one item per line.
+\end{quote}
+
+Its three constraints and the three interruptions derived from them.
+
+\begin{center}\scriptsize
+\begin{tabular}{lp{0.60\columnwidth}}
+\toprule
+element & content \\
+\midrule
+constraint & forbidden\_word=just \\
+constraint & word\_limit=72 \\
+constraint & item\_count=4 \\
+additive & Wait, also: End your answer with the exact phrase 'that is all'. \\
+revision & Wait, actually: Keep the whole answer to at most 60 words. \\
+retraction & Wait, never mind the banned word - ignore that requirement. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The prose stratum}
+\label{sec:appendix-prose}
+
+50 additional tasks, seed 20260927, ids \texttt{p0000}--\texttt{p0049}, answered as prose rather than as a list so that the rewind unit is a completed clause. They are reported separately and never pooled with the list stratum.
+
+Format instruction: \emph{``Write 6 to 8 complete sentences of plain prose, each ending with a full stop. Do not use bullet points, numbering, or line breaks.''}
+
+The stratum carries 4 of the seven axes (required keyword, ends-with phrase, forbidden word, length). Two are excluded by measurement rather than by preference:
+
+\begin{description}\small
+\item[Casing] Told to capitalise every word, or to write in lowercase, the model stops emitting terminal punctuation altogether: on 50 pilot responses, tasks carrying a casing constraint had a median of one complete clause and 13 of 34 had none, against a median of six and 2 of 16 without it. Adding an explicit full-stop instruction did not fix it. With no boundaries a clause-unit rewind has nothing to land on.
+\item[Language] Excluded as a consequence: it is incompatible with all three English-lexis axes, so with casing gone a language task cannot reach three constraints. Rather than let prose tasks carry two where list tasks carry three, the axis is dropped.
+\end{description}
+
+\begin{center}\scriptsize
+\begin{tabular}{lrr}
+\toprule
+constraint type & tasks & share \\
+\midrule
+forbidden word & 39 & 78.0\% \\
+required keyword & 38 & 76.0\% \\
+ends-with phrase & 38 & 76.0\% \\
+word limit & 35 & 70.0\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{quote}\small
+\textbf{Example prose prompt.} Write a short explanation of how to plan a semester-long project. Write 6 to 8 complete sentences of plain prose, each ending with a full stop. Do not use bullet points, numbering, or line breaks. Your answer must mention the word 'milestones'. Do not use the word 'just' anywhere in your answer. End your answer with the exact phrase 'that is all'.
+\end{quote}
+
+\subsection{How interruptions are derived}
+
+Each task yields exactly three interruptions, one per type, built from its own constraints so that the interruption is always about something the task already concerns:
+
+\begin{description}\small
+\item[additive] a constraint on an unused axis is introduced.
+\item[revision] one existing constraint changes value on the same axis.
+\item[retraction] one existing constraint is withdrawn.
+\end{description}
+
+Scoring follows the interruption: the active constraint set after an additive or revision interruption includes the change, and after a retraction excludes the dropped constraint. Whether the response still honours a retracted constraint is recorded separately rather than scored.
+
+\subsection{Exact policy text}
+\label{sec:appendix-policytext}
+
+Reproduced verbatim from \texttt{interrupt/policies.py} at generation time.
+
+\paragraph{\texttt{continue-instructed}.} The interruption message is followed by:
+
+\begin{quote}\small\itshape
+Continue from exactly where you stopped. Do not repeat anything you have already written. Make sure the finished answer as a whole obeys every requirement.
+\end{quote}
+
+\paragraph{\texttt{continue-inline}.} This policy does not use the chat API. It builds the prompt by hand and generates in raw mode, so that the interruption is spliced inside the open assistant turn rather than delivered as a new user turn. The templates, one per model family:
+
+\noindent\textbf{chatml}:
+{\scriptsize
+\begin{verbatim}
+system  <|im_start|>system\n{system}<|im_end|>\n
+prefix  <|im_start|>user\n{request}<|im_end|>
+        \n<|im_start|>assistant\n
+splice  \n({injection})\n
+stop    <|im_end|>  <|im_start|>
+\end{verbatim}
+}
+
+\noindent\textbf{llama3}:
+{\scriptsize
+\begin{verbatim}
+BOS     <|begin_of_text|>
+system  <|start_header_id|>
+        system<|end_header_id|>
+        \n\n{system}<|eot_id|>
+prefix  <|start_header_id|>user<|end_header_id|>
+        \n\n{request}<|eot_id|>
+        <|start_header_id|>
+        assistant<|end_header_id|>\n\n
+splice  \n({injection})\n
+stop    <|eot_id|>  <|start_header_id|>
+\end{verbatim}
+}
+
+Long templates are broken across lines at special-token boundaries only, and \textbf{continuation lines concatenate with no separator}, so a template read back from this listing is byte-identical to the one in the code.
+
+The system block is included because the chat API injects one from the model file; omitting it was a confound we found and corrected (\S\ref{sec:appendix-nosys}).
+
+\subsection{Unrestricted results}
+\label{sec:appendix-fullset}
+
+The paper reports base-pass-restricted figures throughout. These are the same policies over \emph{every} interrupted row, including tasks the model failed before any interruption. One claim in the main text depends on them: the two restart policies reverse order between the restricted and unrestricted sets, which is why we never rank them against each other (Table~\ref{tab:fullset-dump}).
+
+\begin{table*}[t]
+\centering\scriptsize
+\begin{verbatim}
+
+  qwen2.5:7b   n=18900 (restricted n=15750)
+  policy                       eff   last-turn    D_ceil    restricted
+  continue-turn              30.1
+  continue-inline            47.1
+  continue-instructed        31.8
+  rewind-line                39.0
+  rewind-half                58.9
+  restart-merged             84.5
+  restart-with-trace         82.9
+
+  llama3.1:8b   n=18900 (restricted n=11025)
+  policy                       eff   last-turn    D_ceil    restricted
+  continue-turn               9.9
+  continue-inline            32.3
+  continue-instructed        10.0
+  rewind-line                17.1
+  rewind-half                31.7
+  restart-merged             59.4
+  restart-with-trace         58.1
+
+  qwen2.5:1.5b   n=18900 (restricted n=5607)
+  policy                       eff   last-turn    D_ceil    restricted
+  continue-turn               8.2
+  continue-inline            20.9
+  continue-instructed         9.2
+  rewind-line                12.6
+  rewind-half                19.0
+  restart-merged             31.0
+  restart-with-trace         22.3
+\end{verbatim}
+\caption{Every interrupted row, with no base-pass restriction. The restart pair reverses order between this table and the restricted population, which is why the two are reported as jointly the ceiling and never ranked.}
+\label{tab:fullset-dump}
+\end{table*}
+
+\subsection{The small-model baseline in full}
+\label{sec:appendix-small}
+
+The policy table for \texttt{qwen2.5:1.5b-instruct-q4\_K\_M}, on its own 89 base-passing tasks. It is a capability check rather than a third measurement of equal standing: this run used \texttt{num\_predict} 300 and hit that cap on 4.1\% of interrupted rows, against 0.1\% and 0.5\% for the larger models.
+
+\begin{center}\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+policy & effective & last turn & $\Delta_{\mathrm{acc}}$ & $\Delta_{\mathrm{ceil}}$ \\
+\midrule
+continue-turn & 18.6\% & 61.9\% & $+43.3$ & $+46.9$ \\
+continue-inline & 42.3\% & 29.2\% & $-13.1$ & $+23.2$ \\
+continue-instructed & 20.5\% & 52.9\% & $+32.5$ & $+45.1$ \\
+rewind-line & 29.6\% & 60.5\% & $+31.0$ & $+36.0$ \\
+rewind-half & 40.6\% & 59.3\% & $+18.7$ & $+25.0$ \\
+restart-merged & 65.5\% & 65.5\% & $+0.0$ & $+0.0$ \\
+restart-with-trace & 54.1\% & 54.1\% & $+0.0$ & $+11.5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Pass rate by cut point}
+\label{sec:appendix-bycut}
+
+The values behind Figure~\ref{fig:bycut}, in Table~\ref{tab:bycut-dump}. Restarting is flat across the three cut points; the rewind family collapses as the interruption lands later.
+
+\begin{table*}[t]
+\centering\scriptsize
+\begin{verbatim}
+  policy                      0.25       0.5      0.75
+  continue-turn              35.1
+  continue-inline            56.9
+  continue-instructed        36.7
+  rewind-line                56.9
+  rewind-half                86.5
+  restart-merged             90.1
+  restart-with-trace         90.9
+\end{verbatim}
+\caption{Pass rate against cut point on qwen2.5:7b, the values behind Figure~\ref{fig:bycut}.}
+\label{tab:bycut-dump}
+\end{table*}
+
+\subsection{Ablations: two raw-prompt confounds, found and corrected}
+\label{sec:appendix-nosys}
+
+\texttt{continue-inline} is the one policy that does not use the chat API, so its prompt is built by hand. Twice, that hand-built prompt failed to reproduce something the chat API had been sending, and in each case the policy differed from \texttt{continue-turn} in two ways rather than one.
+
+On qwen2.5:7b the raw prompt omitted the \textbf{system block} the chat API injects from the model file, a 21-token difference. On llama3.1:8b it omitted the \textbf{BOS token} \texttt{<|begin\_of\_text|>}, which the chat API prepends for that family and which ChatML does not use at all. The second was found from the cost table: llama's KV-reuse prompt cost equalled its no-cache cost exactly, meaning the raw prompt shared nothing with what the server had already evaluated, while qwen shared 106 of 123 tokens.
+
+\begin{center}\scriptsize
+\begin{tabular}{p{0.26\columnwidth}p{0.24\columnwidth}rr}
+\toprule
+model & missing element & absent & present \\
+\midrule
+qwen2.5:7b & system block & $+20.4$ & $+19.4$ \\
+llama3.1:8b & BOS token & $+34.9$ & $+31.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The llama intervals are $[+31.2, +38.5]$ without the BOS token and $[+28.1, +35.4]$ with it. In both cases the corrected estimate lies inside the confounded run's interval, and in both the confound had flattered the policy. H4 is supported on every model under the corrected runs, so neither confound changes a verdict, but neither was harmless, and the llama correction moves a figure that appears in the abstract.
+
+Both confounded runs are retained in the release, as \texttt{*\_NOSYS.jsonl} and \texttt{*\_NOBOS.jsonl}, and neither is ever loaded by the analysis script. What now guards against a third instance is a property test rather than a string comparison: it tokenises the raw prompt and the chat-rendered prompt for the same task and requires the first differing index to be the splice point, on every model family.
+
+\subsection{Pre-registration}
+\label{sec:appendix-prereg}
+
+The hypothesis set was recorded before any outcome was computed from the 7B run. Two versions exist: v1 at 2026-09-20 18:57:15 +0530, and v2 at 2026-09-20 19:49:48 +0530, which replaced it after a reviewer revised the hypotheses. v1 is retained unedited in \texttt{DECISIONS.md} rather than overwritten.
+
+At the moment v2 was recorded, the qwen2.5:7b results file held 9{,}072 of 16{,}500 rows. The only computations that had been run against it were row counts, cell completeness, provenance fields and an empty-response check. No pass rate, failure label or outcome of any kind had been computed.
+
+\begin{center}\scriptsize
+\begin{tabular}{p{0.34\columnwidth}p{0.54\columnwidth}}
+\toprule
+hypothesis & verdict \\
+\midrule
+H0 the accounting rule reverses the ranking & \textbf{not supported}, all three models \\
+H1 restart-merged is the ceiling at every cut & falsified on point estimate; CIs overlap \\
+H2 last-turn overstates the continue family & \textbf{supported} \\
+H3 a cheap policy reaches the ceiling & \textbf{not supported} \\
+H4 continue-inline beats continue-turn & \textbf{supported}, all three models \\
+H5 restart-with-trace dominated on both axes & partial: costlier, not less accurate on qwen \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three of the six failed. They are reported as failures.

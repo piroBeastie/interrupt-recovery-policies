@@ -1,0 +1,98 @@
+% ============================================================================
+% Introduction
+%
+% Every figure here must appear in results/canonical_3models.txt or
+% results/canonical_prose.txt. Verify with:  python -m interrupt.check_paper_numbers
+%
+% NOTE ON FRAMING: do not write that the accounting rule "changes which policy wins". That is
+% H0 verbatim and H0 failed on all three models. The supported claim is that last-turn scoring
+% HIDES a 54-64 point deficit and makes the cheapest policy statistically indistinguishable
+% from the ceiling. See DECISIONS.md and Sec. 5.
+% ============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+A user is reading a generated answer as it streams. Halfway through, they add a requirement:
+\emph{make it four items, not five}. The tokens already on their screen are now, in part,
+wrong. What should the system do with them?
+
+Every deployed streaming system answers this. Some continue from where they stopped; some
+discard the partial answer and start again; some keep the text and append a correction. The
+choice is made in the transport layer or the UI, rarely stated, and to our knowledge never
+compared. It is not a small choice: it determines both whether the delivered answer is correct
+and how much text the user watches disappear.
+
+We treat it as a design decision with alternatives and measure them. Seven \emph{recovery
+policies} --- three that keep the partial answer, two that withdraw part of it, two that
+withdraw all of it --- are run over an identical grid of interrupted generations on three
+open-weight models, and scored with rule-checkable constraints in the tradition of
+\citet{ifeval} and \citet{ifbench}, so that no judge model is asked to evaluate a response
+produced under the confusion being studied.
+
+\paragraph{Scoring the interruption forces a choice nobody has had to make.}
+A single-turn benchmark checks one response against one instruction. Once a constraint can
+arrive mid-generation, \emph{which text} the constraint applies to becomes a free parameter.
+The model's newest turn and the text the user actually received are different objects: the
+first is what a conventional benchmark records, the second is what the person is looking at.
+We score both, calling them the \textbf{last turn} and the \textbf{effective response}, and
+report the difference as $\Delta_{\mathrm{acc}}$.
+
+That difference is the paper's first result, and it is large. On qwen2.5:7b the cheapest
+policy --- keep everything shown and let the model continue in a new turn --- scores
+\textbf{86.2\%} on the newest turn and \textbf{32.6\%} on what the user received: a
+\textbf{53.6-point} gap, \textbf{65.1} on llama3.1:8b. The mechanism is mundane, and that is
+the point: the model restates the answer from the beginning, so its latest turn is a correct
+answer in isolation while the delivered response contains the list twice and breaks its own
+item count.
+
+The consequence is a measurement failure rather than a ranking curiosity. Under last-turn
+scoring the difference between the cheapest policy and the best one is $+1.2$
+$[-2.3, +4.9]$ on llama --- \textbf{statistically indistinguishable from zero}. A team
+measuring that way would find no reason to restart, and would ship a policy that delivers
+duplicated output on 96.4\% of interruptions. We had pre-registered the stronger claim that
+the accounting rule reverses the ranking outright; it does not, and we report that failure
+(\S\ref{sec:h0}). What replicates is worse than a reversal: the deficit does not shrink, it
+becomes invisible.
+
+\paragraph{Partial retention is the worst available choice.}
+Pooling every interrupted generation and binning by how much of the shown text was actually
+withdrawn, correctness is \emph{flat} from zero retraction up to 95\%, then jumps fifty
+points. Withdrawing some of the answer scores no better than withdrawing none --- slightly
+worse --- while still making the user watch text vanish. There is no gradient to climb, and a
+policy that rewinds ``a bit'' pays a visible cost for nothing. The step survives controls for
+interruption depth and for restart-style re-prompting (\S\ref{sec:mechanism}).
+
+\paragraph{One cheap intervention works, and it is about format, not instruction.}
+Splicing the interruption \emph{inside} the open assistant turn, rather than delivering it as
+a new user turn, gains \textbf{$+19.4$} $[+16.2, +22.6]$ points on qwen2.5:7b and
+\textbf{$+34.9$} $[+31.2, +38.5]$ on llama3.1:8b, at zero retraction and, under KV-reuse
+accounting, the lowest token cost of any policy. Instructing the model not to repeat itself recovers only 20\% of that on qwen
+and 2\% on llama. Re-emission needs a surviving prefix \emph{and} a turn boundary; remove the
+boundary and it roughly halves.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{The accounting question, made explicit and measured.} Scoring what the user
+        received rather than what the model last produced changes the apparent quality of the
+        cheapest policies by more than fifty points, and can make one statistically
+        indistinguishable from the ceiling (\S\ref{sec:accounting}, \S\ref{sec:h0}).
+  \item \textbf{The first comparison of recovery policies under a common correctness measure.}
+        Seven policies, three models, 64{,}900 generations, every cell gated for completeness
+        (\S\ref{sec:results}).
+  \item \textbf{A mechanism, and a negative result inside it.} Re-emission requires a
+        surviving prefix and a turn boundary together; neither alone accounts for it, and our
+        own H4 result falsifies the simpler story (\S\ref{sec:mechanism}).
+  \item \textbf{A scope condition, tested rather than assumed.} The effect is large when a
+        constraint counts or measures the whole response and small otherwise. A prose stratum
+        with a different rewind unit shows this is about constraint sensitivity, not response
+        format (\S\ref{sec:prose}).
+\end{enumerate}
+
+\paragraph{What we do not claim.}
+Three of six pre-registered hypotheses failed, and we report them as failures rather than
+reframing them (\S\ref{sec:results}). The headline magnitude is task-mix dependent, and the
+two larger models disagree about which constraints drive it (\S\ref{sec:itemcount}). All three
+models are 4-bit quantised and 8B or smaller. Every figure in this paper is emitted by a single
+script over two declared populations --- the list stratum and the prose stratum, never
+pooled --- and a checker verifies that no number in the text comes from anywhere else.

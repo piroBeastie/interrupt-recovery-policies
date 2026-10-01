@@ -1,0 +1,88 @@
+\section{Recovery policies}
+\label{sec:policies}
+
+When a user interrupts mid-response, a system must decide what becomes of the tokens it has
+already emitted. We formalise seven choices. All are defined over the same three objects: the
+original request $q$, the surviving prefix $p$ (the text the user has already seen), and the
+interrupting utterance $u$.
+
+A policy determines two things: the request sent to the model, and which part of the prefix
+survives. The effective response is then the surviving prefix concatenated with the
+generated continuation, and the retraction cost is the number of words shown to the user and
+then withdrawn.
+
+\subsection{The seven policies}
+
+\paragraph{\texttt{continue-turn}} sends $\langle q,\ p \text{ as assistant},\ u \text{ as
+user} \rangle$ and keeps the whole prefix. Retraction cost is zero. This is the naive choice
+and, we believe, the common one: the interruption becomes a new conversational turn and the
+already-shown text is left on screen.
+
+\paragraph{\texttt{continue-instructed}} is \texttt{continue-turn} with an explicit
+instruction appended to $u$: continue from where you stopped, do not repeat what you have
+already written, and ensure the finished answer as a whole obeys every requirement. It tests
+whether the failure mode is addressable by prompting alone, which is what a careful product
+team would try first.
+
+\paragraph{\texttt{continue-inline}} keeps the whole prefix but does not create a new turn.
+The prompt is built by hand, the assistant turn is left open, and $u$ is spliced in as inline
+text, so generation resumes inside the model's own turn. This requires bypassing the chat API
+and sending a raw prompt matched to the served template. It differs from
+\texttt{continue-turn} in this respect only, with no added instruction and no scaffold, so
+any difference isolates the turn boundary itself. The instrument check of
+\S\ref{sec:instrument} verifies that the raw prompt agrees with the chat API's rendering up
+to the splice point.
+
+\paragraph{\texttt{rewind-line}} discards the trailing, probably incomplete, line of the
+prefix and continues from the last clean line break.
+
+\paragraph{\texttt{rewind-half}} keeps the first $\lfloor n/2 \rfloor$ of the $n$ completed
+list items. Halving completed items rather than characters or words guarantees that the
+survivor ends at a clean boundary; an earlier definition that halved by word count left a
+mid-item fragment on essentially every response, confounding rewind depth with fragment
+damage.
+
+\paragraph{\texttt{restart-merged}} discards the prefix entirely and re-asks with the full
+post-interruption constraint set: the original topic plus every rule now in force.
+Retraction cost is the whole prefix.
+
+\paragraph{\texttt{restart-with-trace}} also discards the prefix, but shows it to the model
+as a labelled draft to be ignored. It tests whether visibility of the abandoned attempt helps
+or anchors.
+
+\subsection{Two design decisions that favour the continue family}
+
+Both are stated because they bias the comparison in a known direction, and the continue
+family loses anyway.
+
+First, where a surviving prefix does not end at a line break, a newline is inserted before
+the continuation rather than concatenating mid-word. Direct concatenation would produce
+garbled output (``\texttt{- Tow}'' joined to ``\texttt{- Towel}'') that the verifiers would
+score as a malformed list. The insertion spares the continue and rewind policies a join
+artefact they would otherwise suffer.
+
+Second, \texttt{continue-instructed} exists at all. It gives the naive policy the benefit of
+the most obvious intervention before we conclude that the problem is structural.
+
+\subsection{A researcher degree of freedom, disclosed}
+
+The splice format of \texttt{continue-inline} was not fixed in advance. Our first attempt
+marked the interruption with a speaker label (``\texttt{[user interrupts: \ldots]}''), which
+reproduced the very turn boundary the policy exists to remove: on a 12-task probe it resumed
+without restating only 8/12 times, against 11/12 for a bare parenthetical. We adopted the
+parenthetical.
+
+Two alternatives that also resumed were rejected: appending ``continue from here, do not
+repeat what you have already written'', and prefixing ``continuing from item 3''. Both work by
+adding an instruction or a scaffold, which would confound this policy with
+\texttt{continue-instructed}. The requirement that \texttt{continue-inline} differ from
+\texttt{continue-turn} only in splice position is enforced by two tests: one asserts that the
+splice carries no instruction text, and one asserts that the tokenised raw prompt first
+diverges from the chat-rendered prompt at the splice point, on every model family.
+
+This selection used the same model the policy is later evaluated on. The effect we report for
+it (\S\ref{sec:inline}) should therefore be read as an existence result, showing that splice
+format matters by a large margin in a direction a practitioner can act on, rather than as an
+unbiased estimate of the best achievable gain. \citet{patients_cut_in} report comparable
+sensitivity to surface form in the clinical voice setting, including a marker that reduced
+recovery for one model, which is reason to expect format effects to be model-specific.

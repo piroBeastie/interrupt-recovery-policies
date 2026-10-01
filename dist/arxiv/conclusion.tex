@@ -1,0 +1,53 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Interrupting a streaming model is ordinary, and every system that streams has already
+decided what to do with the tokens already shown. We made that decision explicit, gave it
+seven alternatives, and measured them on 64{,}900 generations across three open-weight
+models with rule-checkable constraints.
+
+Three findings survive the analysis.
+
+The accounting rule decides what an evaluation can see. Scoring the model's newest turn
+rather than the text the user received hides a deficit of 53.6 points on qwen2.5:7b and
+65.1 on llama3.1:8b, and on llama it makes the cheapest policy statistically
+indistinguishable from the best one. Any evaluation of an interruptible system has to state
+which text it scores, because the two answers differ by more than the gap between the
+policies being compared.
+
+Partial retention is dominated. Withdrawing part of the shown answer scores no better than
+withdrawing none of it, and costs the user visible text. Correctness is flat until retraction
+is essentially total, then steps by fifty points. A system that rewinds a little is paying a
+cost for nothing, and the finding holds with interruption depth and re-prompting style
+controlled.
+
+Where the interruption is placed matters more than what it says. Splicing the new
+information inside the open assistant turn gains 19.4 points on qwen2.5:7b and 31.7 on
+llama3.1:8b over delivering it as a fresh turn, at no retraction cost and, under KV-reuse
+accounting, the lowest token cost of any policy on both models, while instructing the model
+not to repeat itself recovers a fifth of that on one model and a fiftieth on the other.
+Re-emission is a structural consequence of a surviving prefix meeting a turn boundary, not a
+failure to follow instructions, which is why an instruction does not fix it and a format
+change does.
+
+The scope condition, stated plainly, is that keeping a visible partial is catastrophic when
+some constraint counts or measures the whole response, and merely untidy otherwise. We were
+able to test this rather than assert it. A prose stratum with a clause-level rewind unit
+shows the same re-emission behaviour, with prefix echo of 0.486 and 0.503 on the two models,
+while the penalty appears only where a whole-response constraint actually binds: $+44.2$
+points on llama3.1:8b against a small penalty on qwen2.5:7b. The effect is not an artefact
+of bulleted lists. It is a property of what the constraints are watching.
+
+For practitioners, two changes are cheap and well supported here. If a system streams and
+can be interrupted, deliver the interruption inside the open turn rather than as a new one,
+and if the partial answer must be discarded, discard all of it rather than part. Above all,
+measure the text the user received. A system optimised against its own latest turn can look
+indistinguishable from the ceiling while delivering the answer twice.
+
+Two extensions follow directly. The prose stratum tests only the regime where no constraint
+counts, because it has no analogue of an item count; an ``exactly $N$ sentences''
+constraint, verified by the same terminal-punctuation rule these prompts already enforce,
+would test whether the catastrophic regime reproduces in prose, and it is the first
+extension this work should receive. Beyond that, the policies here are text-only, and the
+voice setting, where the retracted text has already been spoken, is where the user-visible
+cost is highest and least recoverable.

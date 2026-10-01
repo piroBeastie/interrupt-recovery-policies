@@ -1,0 +1,147 @@
+% ============================================================================
+% references.bib
+%
+% Titles, author lists and dates below were read from the arXiv abstract pages on
+% 2026-09-24, not from memory. ChipChat's KV clearing, the Sun et al. partial-repair result
+% and "perception vector" were all confirmed from the PDFs by the reviewer on 2026-09-25.
+%
+% ALL verification items are CLOSED as of 2026-09-25. patients_cut_in's apology-marker
+% effect is quoted from the paper's marker-ablation section, and the echochain and
+% continue_adapt_yield author lists were confirmed from the PDFs by the reviewer.
+%
+% NOTE ON NAMES: EchoChain, IHBench and InterruptBench are BENCHMARK names, not paper
+% titles. "InterruptBench" in particular appears in a paper titled "When Users Change
+% Their Mind"; cite the title, mention the benchmark in prose.
+% ============================================================================
+
+% ---------------------------------------------------------------- interruption: diagnosis
+
+@article{echochain,
+  title   = {{EchoChain}: A Full-Duplex Benchmark for State-Update Reasoning Under Interruptions},
+  author  = {Modi, Smit Nautambhai and Mahajan, Gandharv and Wetter, Marc and Welles, Randall},
+  year    = {2026},
+  month   = apr,
+  journal = {arXiv preprint arXiv:2604.16456}
+}
+
+@article{ihbench,
+  title   = {{IHBench}: Evaluating Post-Interruption Recovery in Voice Agents with
+             Structured Workflows},
+  author  = {Salimi, Ahmad and Ma, Wentao and Tang, Yuzhi and Shen, Dongming and
+             Li, Mu and Smola, Alex},
+  year    = {2026},
+  month   = jun,
+  journal = {arXiv preprint arXiv:2606.19595}
+}
+
+@inproceedings{lrm_interruptible,
+  title   = {Are Large Reasoning Models Interruptible?},
+  author    = {Wu, Tsung-Han and Miroyan, Mihran and Chan, David M. and
+               Darrell, Trevor and Norouzi, Narges and Gonzalez, Joseph E.},
+  year      = {2026},
+  booktitle   = {Proceedings of the 43rd International Conference on Machine Learning (ICML)}
+}
+
+% ---------------------------------------------------------------- interruption: taxonomy
+
+@article{interruptbench,
+  title   = {When Users Change Their Mind: Evaluating Interruptible Agents in
+             Long-Horizon Web Navigation},
+  author  = {Zou, Henry Peng and Miao, Chunyu and Huang, Wei-Chieh and Chen, Yankai and
+             Zhou, Yue and Zhang, Hanrong and Wu, Yaozu and Fang, Liancheng and
+             Gu, Zhengyao and Zhang, Zhen and Zheng, Kening and Wang, Fangxin and
+             Nian, Yi and Li, Shanghao and Fan, Wenzhe and He, Langzhou and
+             Zhang, Weizhi and Liu, Xue and Yu, Philip S.},
+  year    = {2026},
+  month   = apr,
+  journal = {arXiv preprint arXiv:2604.00892}
+}
+
+@article{continue_adapt_yield,
+  title   = {Continue, Adapt, or Yield: In-Turn Adaptation to Overlapping Speech in
+             Full-Duplex Agents},
+  author  = {Lu, Yunqi and Baumgartner, Tyler and Johri, Nikhil and Tai, Brandon and
+             Fan, Candice and Debaupte, Luc and Aguilar, Ruben and Wang, Bill and
+             Zhong, Yi},
+  year    = {2026},
+  month   = sep,
+  journal = {arXiv preprint arXiv:2609.13117}
+}
+
+% ---------------------------------------------------------------- mechanisms
+
+@article{chipchat,
+  title   = {{ChipChat}: Low-Latency Cascaded Conversational Agent in {MLX}},
+  author  = {Likhomanenko, Tatiana and Bai, Richard He and Gu, Zijin and
+             Aldeneh, Zakaria and Dutta, Shiladitya and Carlson, Luke and Tran, Han and
+             Zhang, Yizhe and Zhang, Ruixiang and Zheng, Huangjie and Jaitly, Navdeep},
+  year    = {2025},
+  month   = aug,
+  journal = {arXiv preprint arXiv:2509.00078}
+}
+
+@article{activation_steering,
+  title   = {Overcoming State Inertia in Full-Duplex Spoken Language Models via
+             Activation Steering},
+  author  = {Chang, Cheng-Kuang and Chang, Kai-Wei and Liu, Alexander H. and
+             Glass, James},
+  year    = {2026},
+  month   = jun,
+  journal = {arXiv preprint arXiv:2606.11386}
+}
+
+@article{voicechat_tts,
+  title   = {{VoiceChat-TTS}: A Low-Latency Continuous Speech Synthesis Model for
+             Interactive Agents},
+  author  = {Casanova, Edresson and Kim, Jaehyeon and Graterol Fuenmayor, Mariana and
+             Hussain, Shehzeen and Klimkov, Viacheslav and Mendelev, Valentin and
+             Desta, Mikyas and Neekhara, Paarth and Zelasko, Piotr and Chen, Chen and
+             Rastorgueva, Elena and Hu, Ke and Pasad, Ankita and Yang, Xuesong and
+             Alja'fari, Aya and Roy, Rajarshi and Badlani, Rohan and Roche, Jason and
+             Li, Jason and Chen, Zhehuai},
+  year    = {2026},
+  month   = aug,
+  journal = {arXiv preprint arXiv:2608.13831}
+}
+
+@article{patients_cut_in,
+  title   = {When Patients Cut In: Extending Clinical Conversational {AI} Safety to
+             Interruptions},
+  author  = {Ellis, Zachary and Hazel, Spencer and Brandt, Adam and He, Yajie Vera and
+             Lim, Ernest and Joselowitz, Jared},
+  year    = {2026},
+  month   = aug,
+  journal = {arXiv preprint arXiv:2608.29241}
+}
+
+% ---------------------------------------------------------------- partial vs full repair
+
+@article{eager,
+  title   = {Executing as You Generate: Hiding Execution Latency in {LLM} Code Generation},
+  author  = {Sun, Zhensu and Lin, Zhihao and Chen, Zhi and Yang, Chengran and
+             Zhou, Mingyi and Li, Li and Lo, David},
+  year    = {2026},
+  month   = apr,
+  journal = {arXiv preprint arXiv:2604.00491}
+}
+
+% ---------------------------------------------------------------- verifiable constraints
+
+@article{ifeval,
+  title   = {Instruction-Following Evaluation for Large Language Models},
+  author  = {Zhou, Jeffrey and Lu, Tianjian and Mishra, Swaroop and Brahma, Siddhartha and
+             Basu, Sujoy and Luan, Yi and Zhou, Denny and Hou, Le},
+  year    = {2023},
+  month   = nov,
+  journal = {arXiv preprint arXiv:2311.07911}
+}
+
+@inproceedings{ifbench,
+  title   = {Generalizing Verifiable Instruction Following},
+  author    = {Pyatkin, Valentina and Malik, Saumya and Graf, Victoria and
+               Ivison, Hamish and Huang, Shengyi and Dasigi, Pradeep and
+               Lambert, Nathan and Hajishirzi, Hannaneh},
+  year      = {2025},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS),
+               Datasets and Benchmarks Track}
+}

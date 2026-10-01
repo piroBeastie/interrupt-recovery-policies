@@ -1,0 +1,107 @@
+# Rewind, Restart, or Continue?
+
+**Recovery policies for mid-generation interruption, measured with verifiable constraints.**
+
+When a user adds a requirement while a model is still streaming its answer, the text already
+on their screen is now partly wrong. Every deployed streaming system decides what to do with
+it — continue, rewind, or restart — and the decision is usually made in the UI layer and never
+stated. This repository measures seven such policies on 64,900 generations across three
+open-weight models, scored with rule-checkable constraints.
+
+The headline is about measurement rather than ranking: **scoring the model's newest turn
+instead of the text the user actually received hides a 54–64 point deficit**, and on
+llama3.1:8b it makes the cheapest policy statistically indistinguishable from the best one.
+
+Paper: `paper/main.pdf` (built from `paper/main.tex`).
+
+---
+
+## Reproduce every number in the paper
+
+Every quantitative figure in the paper is emitted by one script over one declared population,
+and a checker verifies that no number in the text comes from anywhere else.
+
+```bash
+python -m interrupt.canonical                 > results/canonical_3models.txt
+python -m interrupt.canonical --stratum prose > results/canonical_prose.txt
+python -m interrupt.check_paper_numbers       # must print PASS
+```
+
+`check_paper_numbers` fails if any figure in `paper/*.tex` does not appear in one of those two
+outputs, and additionally flags two LaTeX defects that a numeric check cannot see: an
+unescaped `%` (which comments out the rest of a line and silently deletes a table column) and a
+table row terminated by a single backslash.
+
+**Ollama must be running** for the cost tables: `interrupt/tokens.py` queries it for each
+model's own system prompt, which is needed to reconstruct prompts exactly. Without it the cost
+section is skipped and says so loudly.
+
+```bash
+pytest          # 176 tests
+```
+
+## Re-run the experiments
+
+```bash
+python -m interrupt.tasks --out tasks.jsonl
+python -m interrupt.prose --out prose_tasks.jsonl
+
+# main grid, per model
+python -m interrupt.run --model qwen2.5:7b-instruct-q4_K_M
+python -m interrupt.run --model qwen2.5:7b-instruct-q4_K_M --policies continue-inline \
+    --out results/qwen2.5_7b-instruct-q4_K_M_inline.jsonl
+
+# prose stratum, all seven policies in one pass
+python -m interrupt.run --stratum prose --model qwen2.5:7b-instruct-q4_K_M \
+    --policies continue,continue-inline,continue-instructed,rewind-line,rewind-half,restart-merged,restart-with-trace \
+    --out results/prose_qwen2.5_7b-instruct-q4_K_M.jsonl
+
+python -m interrupt.verify_complete results/<file>.jsonl    # completeness gate
+```
+
+Runs are resumable: one flushed JSONL row per generation, and re-running skips rows already
+present. Full grid is roughly 21 hours of GPU time across the three models on an RTX 4060.
+
+---
+
+## What is where
+
+| path | |
+|---|---|
+| `interrupt/canonical.py` | **the only permitted source of paper numbers.** One population, contiguous bands, asserted identities |
+| `interrupt/check_paper_numbers.py` | enforces that rule against `paper/*.tex` |
+| `interrupt/run.py` | resumable runner |
+| `interrupt/policies.py` | the seven policies and the text surgery |
+| `interrupt/verifiers.py` | seven rule-based constraint checkers |
+| `interrupt/prose.py` | the prose stratum: clause splitting, clause-unit rewinds |
+| `interrupt/echo.py` | prefix-echo measures (does the model re-emit what the user already saw?) |
+| `interrupt/appendix.py` | generates `paper/appendix.tex` from the task definitions |
+| `DECISIONS.md` | **the audit trail.** Every decision, pre-registration, correction and disclosure, dated |
+| `results/canonical_*.txt` | the saved analysis output every document quotes |
+
+## Data
+
+The raw generations are **315 MB** across 16 JSONL files and are distributed as a
+**release asset**, not in the git tree. Each row carries the model tag, quantization, Ollama
+version, seed, `num_predict`, `num_ctx`, GPU/CPU placement, cut point, policy, interruption
+type, the partial response, the continuation, the effective response, per-constraint results,
+token counts and wall time.
+
+Files named `*_NOSYS.jsonl` and `*_ABANDONED*.jsonl` are superseded runs, retained deliberately
+under the project's append-only rule and never loaded by the analysis. `*_rescored.jsonl` are
+the files to use: they carry verdicts recomputed after a verifier fix, on identical stored
+text.
+
+## Licence
+
+- **Code** (`interrupt/`, `tests/`, `*.cmd`): MIT. See `LICENSE`.
+- **Data and paper** (`results/`, `tasks.jsonl`, `prose_tasks.jsonl`, `paper/`):
+  CC BY 4.0. See `LICENSE-DATA`.
+
+## Honest notes
+
+Three of six pre-registered hypotheses failed and are reported as failures. Generation is not
+bit-reproducible across sessions — 13/20 exact text match, though 20/20 identical outcome
+labels — so re-running will reproduce the conclusions and not the token strings. The
+verification history, including several claims of ours that were falsified and withdrawn, is
+in `DECISIONS.md`; it is long on purpose.

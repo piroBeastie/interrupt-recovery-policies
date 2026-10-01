@@ -1,0 +1,41 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+
+# LaTeX build products -- main.pdf IS committed; the intermediates are not
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/references.bib.bak
+
+# Raw generations are 315 MB and ship as a release asset, not in the tree.
+# The canonical analysis output IS committed -- it is what every document quotes.
+results/*.jsonl
+!results/canonical_*.txt
+
+# Run logs and superseded figures
+logs/
+figures_stale/
+results/*_err.txt
+
+# Working scratch, not part of the release
+results/prose.done
+results/appendix_before_rebuild.tex
+results/moved_tables.tex
+results/*_err.txt
+NEXT.md
+
+# Working correspondence, deliberately not published.
+# These carry pre-correction figures (34.9, 20.4, the old Table 1 rows), half-finished
+# diagnoses and instructions written during review. A reader who greps the repo for 34.9,
+# finds it in a review file and not in the paper, has to work out which is right.
+# DECISIONS.md is the audit trail the README cites, and appendix A.12 discloses both
+# prompt confounds, so nothing a reader needs is lost by excluding these.
+REVIEW_*.md
+HANDOFF.md
+STATUS.md
+WORKSHOP_CUT.md

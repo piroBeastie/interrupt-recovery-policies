@@ -1,0 +1,99 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Casanova et~al.(2026)Casanova, Kim, Graterol~Fuenmayor, Hussain,
+  Klimkov, Mendelev, Desta, Neekhara, Zelasko, Chen, Rastorgueva, Hu, Pasad,
+  Yang, Alja'fari, Roy, Badlani, Roche, Li, and Chen}]{voicechat_tts}
+Edresson Casanova, Jaehyeon Kim, Mariana Graterol~Fuenmayor, Shehzeen Hussain,
+  Viacheslav Klimkov, Valentin Mendelev, Mikyas Desta, Paarth Neekhara, Piotr
+  Zelasko, Chen Chen, Elena Rastorgueva, Ke~Hu, Ankita Pasad, Xuesong Yang, Aya
+  Alja'fari, Rajarshi Roy, Rohan Badlani, Jason Roche, Jason Li, and Zhehuai
+  Chen. 2026.
+\newblock {VoiceChat-TTS}: A low-latency continuous speech synthesis model for
+  interactive agents.
+\newblock \emph{arXiv preprint arXiv:2608.13831}.
+
+\bibitem[{Chang et~al.(2026)Chang, Chang, Liu, and Glass}]{activation_steering}
+Cheng-Kuang Chang, Kai-Wei Chang, Alexander~H. Liu, and James Glass. 2026.
+\newblock Overcoming state inertia in full-duplex spoken language models via
+  activation steering.
+\newblock \emph{arXiv preprint arXiv:2606.11386}.
+
+\bibitem[{Ellis et~al.(2026)Ellis, Hazel, Brandt, He, Lim, and
+  Joselowitz}]{patients_cut_in}
+Zachary Ellis, Spencer Hazel, Adam Brandt, Yajie~Vera He, Ernest Lim, and Jared
+  Joselowitz. 2026.
+\newblock When patients cut in: Extending clinical conversational {AI} safety
+  to interruptions.
+\newblock \emph{arXiv preprint arXiv:2608.29241}.
+
+\bibitem[{Likhomanenko et~al.(2025)Likhomanenko, Bai, Gu, Aldeneh, Dutta,
+  Carlson, Tran, Zhang, Zhang, Zheng, and Jaitly}]{chipchat}
+Tatiana Likhomanenko, Richard~He Bai, Zijin Gu, Zakaria Aldeneh, Shiladitya
+  Dutta, Luke Carlson, Han Tran, Yizhe Zhang, Ruixiang Zhang, Huangjie Zheng,
+  and Navdeep Jaitly. 2025.
+\newblock {ChipChat}: Low-latency cascaded conversational agent in {MLX}.
+\newblock \emph{arXiv preprint arXiv:2509.00078}.
+
+\bibitem[{Lu et~al.(2026)Lu, Baumgartner, Johri, Tai, Fan, Debaupte, Aguilar,
+  Wang, and Zhong}]{continue_adapt_yield}
+Yunqi Lu, Tyler Baumgartner, Nikhil Johri, Brandon Tai, Candice Fan, Luc
+  Debaupte, Ruben Aguilar, Bill Wang, and Yi~Zhong. 2026.
+\newblock Continue, adapt, or yield: In-turn adaptation to overlapping speech
+  in full-duplex agents.
+\newblock \emph{arXiv preprint arXiv:2609.13117}.
+
+\bibitem[{Modi et~al.(2026)Modi, Mahajan, Wetter, and Welles}]{echochain}
+Smit~Nautambhai Modi, Gandharv Mahajan, Marc Wetter, and Randall Welles. 2026.
+\newblock {EchoChain}: A full-duplex benchmark for state-update reasoning under
+  interruptions.
+\newblock \emph{arXiv preprint arXiv:2604.16456}.
+
+\bibitem[{Pyatkin et~al.(2025)Pyatkin, Malik, Graf, Ivison, Huang, Dasigi,
+  Lambert, and Hajishirzi}]{ifbench}
+Valentina Pyatkin, Saumya Malik, Victoria Graf, Hamish Ivison, Shengyi Huang,
+  Pradeep Dasigi, Nathan Lambert, and Hannaneh Hajishirzi. 2025.
+\newblock Generalizing verifiable instruction following.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS),
+  Datasets and Benchmarks Track}.
+
+\bibitem[{Salimi et~al.(2026)Salimi, Ma, Tang, Shen, Li, and Smola}]{ihbench}
+Ahmad Salimi, Wentao Ma, Yuzhi Tang, Dongming Shen, Mu~Li, and Alex Smola.
+  2026.
+\newblock {IHBench}: Evaluating post-interruption recovery in voice agents with
+  structured workflows.
+\newblock \emph{arXiv preprint arXiv:2606.19595}.
+
+\bibitem[{Sun et~al.(2026)Sun, Lin, Chen, Yang, Zhou, Li, and Lo}]{eager}
+Zhensu Sun, Zhihao Lin, Zhi Chen, Chengran Yang, Mingyi Zhou, Li~Li, and David
+  Lo. 2026.
+\newblock Executing as you generate: Hiding execution latency in {LLM} code
+  generation.
+\newblock \emph{arXiv preprint arXiv:2604.00491}.
+
+\bibitem[{Wu et~al.(2026)Wu, Miroyan, Chan, Darrell, Norouzi, and
+  Gonzalez}]{lrm_interruptible}
+Tsung-Han Wu, Mihran Miroyan, David~M. Chan, Trevor Darrell, Narges Norouzi,
+  and Joseph~E. Gonzalez. 2026.
+\newblock Are large reasoning models interruptible?
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine
+  Learning (ICML)}.
+
+\bibitem[{Zhou et~al.(2023)Zhou, Lu, Mishra, Brahma, Basu, Luan, Zhou, and
+  Hou}]{ifeval}
+Jeffrey Zhou, Tianjian Lu, Swaroop Mishra, Siddhartha Brahma, Sujoy Basu,
+  Yi~Luan, Denny Zhou, and Le~Hou. 2023.
+\newblock Instruction-following evaluation for large language models.
+\newblock \emph{arXiv preprint arXiv:2311.07911}.
+
+\bibitem[{Zou et~al.(2026)Zou, Miao, Huang, Chen, Zhou, Zhang, Wu, Fang, Gu,
+  Zhang, Zheng, Wang, Nian, Li, Fan, He, Zhang, Liu, and Yu}]{interruptbench}
+Henry~Peng Zou, Chunyu Miao, Wei-Chieh Huang, Yankai Chen, Yue Zhou, Hanrong
+  Zhang, Yaozu Wu, Liancheng Fang, Zhengyao Gu, Zhen Zhang, Kening Zheng,
+  Fangxin Wang, Yi~Nian, Shanghao Li, Wenzhe Fan, Langzhou He, Weizhi Zhang,
+  Xue Liu, and Philip~S. Yu. 2026.
+\newblock When users change their mind: Evaluating interruptible agents in
+  long-horizon web navigation.
+\newblock \emph{arXiv preprint arXiv:2604.00892}.
+
+\end{thebibliography}

@@ -1,0 +1,129 @@
+% ============================================================================
+% main.tex -- the arXiv build.
+%
+% ACL template (acl_latex style), per the reviewer's ruling of 2026-09-28: arXiv preprint
+% first, then reformat to the AAAI template once the AAAI-27 workshop list is public on
+% October 2, 2026.
+%
+% BUILD:
+%     cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+%
+% BEFORE EVERY BUILD, from the repository root:
+%     python -m interrupt.canonical               > results/canonical_3models.txt
+%     python -m interrupt.canonical --stratum prose > results/canonical_prose.txt
+%     python -m interrupt.check_paper_numbers      # every figure must trace to those files
+%
+% The ACL style files (acl.sty, acl_natbib.bst) are NOT vendored here. If the build fails on
+% a missing acl.sty, either fetch the ACL template bundle into this directory or switch the
+% documentclass line below to plain article -- the content does not depend on the class.
+% ============================================================================
+\documentclass[11pt]{article}
+
+% --- ACL two-column style. acl.sty and acl_natbib.bst are NOT on CTAN; they are vendored
+% --- here from https://github.com/acl-org/acl-style-files (master). "preprint" gives a
+% --- final copy WITH page numbers and no anonymisation, which is what arXiv wants.
+% --- acl.sty loads geometry and natbib itself; do not load either separately.
+\usepackage[preprint]{acl}
+
+% --- Fallback if acl.sty is ever unavailable. Swap the two blocks and change the
+% --- \bibliographystyle at the end of this file to plainnat.
+% \usepackage[margin=1in]{geometry}
+% \usepackage{natbib}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+
+% Model tags like \texttt{qwen2.5:7b-instruct-q4_K_M} are long and unbreakable, so a few
+% paragraphs overrun the text block by a point or two. Let TeX stretch rather than overflow.
+\setlength{\emergencystretch}{3em}
+
+\title{Rewind, Restart, or Continue? Recovery Policies for Mid-Generation\\
+       Interruption, Measured with Verifiable Constraints}
+
+\author{
+  Nanakjot Singh Chahal \\
+  Birla Institute of Technology and Science, Pilani \\
+  Work Integrated Learning Programmes \\
+  \texttt{nanak006chahal@gmail.com}
+}
+
+\begin{document}
+\maketitle
+
+% ============================================================================
+% ABSTRACT -- STUB. The user writes this, per CLAUDE.md's division of labour.
+%
+% The spine, if it helps: when a user interrupts mid-answer, the text already on screen is
+% either kept, partly withdrawn, or withdrawn entirely -- and scoring only the model's newest
+% turn instead of everything the reader actually received hides a 54-64 point deficit, making
+% the cheapest policy look as good as the best one.
+%
+% Everything else in the abstract follows from that sentence: the seven policies, the two
+% accounting rules, the step at full retraction, and the one cheap intervention that works
+% (moving the splice inside the open turn).
+% ============================================================================
+\begin{abstract}
+\textbf{[STUB --- to be written by the author.]}
+\end{abstract}
+
+\input{intro}
+\input{related_work}
+\input{testbed}
+\input{policies}
+\input{results}
+\input{mechanism}
+\input{prose}
+\input{conclusion}
+
+% ============================================================================
+% LIMITATIONS -- STUB. The user writes this, per CLAUDE.md. ACL requires an unnumbered
+% Limitations section; it does not count against the page limit.
+%
+% The material is assembled and each item is defensible as stated:
+%   * list-structured responses were the main grid; the prose stratum (Sec. 7) addresses this
+%     directly, and found the effect present in prose on one model (+44.2) and below the
+%     detection floor on the other.
+%   * the prose stratum has no item_count analogue, so it probes only the non-count regime.
+%   * three models, all 4-bit quantised and 8B or smaller; no frontier model, no unquantised
+%     baseline, text only, no speech.
+%   * cut points are counted in whitespace words, not true tokens (DECISIONS.md D4).
+%   * the language verifier is a stopword heuristic, not a trained detector.
+%   * verifier validation is single-rater over 50 items; a 25-item subset is prepared for a
+%     second rater if one becomes available.
+%   * generation is not bit-reproducible across sessions -- 13/20 exact text match, though
+%     20/20 identical outcome labels.
+%   * the 1.5B baseline ran at num_predict 300 and hit that cap on 4.1% of interrupted rows.
+% ============================================================================
+\section*{Limitations}
+\label{sec:limitations}
+\textbf{[STUB --- to be written by the author.]}
+
+% ============================================================================
+% AI-assistance disclosure. arXiv requires this; it is not optional and it is not a stub.
+% If the author line changes, check that "the author" below still reads correctly.
+% ============================================================================
+\section*{Use of AI tools}
+\label{sec:aitools}
+The code, experiment execution and an initial draft of this paper were produced with
+substantial assistance from Claude (Anthropic), used as a coding and writing tool under the
+author's direction. All experimental design decisions, all results, and all claims and
+citations in this paper were reviewed and verified by the author. Every quantitative figure in
+the text is emitted by a single analysis script over a declared population and checked
+mechanically against that script's output. The analysis script and the checker are included
+in the code release accompanying this paper.
+
+\bibliography{references}
+\bibliographystyle{acl_natbib}
+
+\appendix
+\input{appendix}
+
+\end{document}
