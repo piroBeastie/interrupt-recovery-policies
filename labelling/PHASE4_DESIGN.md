@@ -33,7 +33,7 @@ position.
 
 ## Who labels, and who must not
 
-The labeller is the **user**. Not Claude Code: it wrote the verifiers, so its agreement with
+The labeller is the **user**. Not the AI assistant: it wrote the verifiers, so its agreement with
 them would be circular — "the scorer agrees with the scorer". Not the reviewer either, for
 the same independence reason applied one step out.
 

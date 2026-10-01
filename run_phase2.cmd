@@ -1,6 +1,6 @@
 @echo off
 REM Phase 2 - full grid, both models, back to back.
-REM Launched detached so it survives Claude Code closing. Resumable: re-running this
+REM Launched detached so it survives the editor closing. Resumable: re-running this
 REM script skips every generation already written to results\*.jsonl.
 
 cd /d D:\Coding\research

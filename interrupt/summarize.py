@@ -9,7 +9,7 @@ Prints, for each model file given:
   Table 5  duplication for the continue family (items delivered vs items asked for)
 
 Every table can be restricted to tasks whose uninterrupted base response passed
-(--base-pass), which is the comparison CLAUDE.md asks to report alongside the overall one.
+(--base-pass), which is the comparison PROJECT_RULES.md asks to report alongside the overall one.
 
 Pass rates carry percentile-bootstrap 95% CIs, resampled over tasks rather than rows so
 that the six policies sharing a task are not treated as independent observations.

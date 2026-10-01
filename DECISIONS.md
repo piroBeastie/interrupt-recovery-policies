@@ -1,65 +1,65 @@
 # DECISIONS.md — one line per decision, dated, who decided
 
-2026-09-20  idea locked: recovery-policy comparison with verifiable constraints (user + Claude)
-2026-09-20  D4 resolved: cut points and retraction cost measured in whitespace words, not true tokens (Claude)
-2026-09-20  D5 resolved: word limits carry (n+2) items of headroom so a count revision can never make them unsatisfiable (Claude)
-2026-09-20  D6 resolved: a kept prefix that ends mid-line is joined to the continuation with a newline (Claude)
-2026-09-20  D7 resolved: retraction labels collapse to pass/displacement; "still honoured the dropped rule" logged separately (Claude, per PLAN.md step 4)
-2026-09-20  D9 noted: Ollama installed via winget by Claude Code, on the user's explicit instruction, overriding PLAN.md Phase 1 step 1 (user)
-2026-09-20  verified empirically: Ollama /api/chat DOES continue a trailing assistant turn (prefill works); greedy generation is reproducible at temperature=0, seed=0 (Claude)
+2026-09-20  idea locked: recovery-policy comparison with verifiable constraints (user + AI assistant)
+2026-09-20  D4 resolved: cut points and retraction cost measured in whitespace words, not true tokens (AI assistant)
+2026-09-20  D5 resolved: word limits carry (n+2) items of headroom so a count revision can never make them unsatisfiable (AI assistant)
+2026-09-20  D6 resolved: a kept prefix that ends mid-line is joined to the continuation with a newline (AI assistant)
+2026-09-20  D7 resolved: retraction labels collapse to pass/displacement; "still honoured the dropped rule" logged separately (the AI assistant, per PLAN.md step 4)
+2026-09-20  D9 noted: Ollama installed via winget by the AI assistant, on the user's explicit instruction, overriding PLAN.md Phase 1 step 1 (user)
+2026-09-20  verified empirically: Ollama /api/chat DOES continue a trailing assistant turn (prefill works); greedy generation is reproducible at temperature=0, seed=0 (AI assistant)
 2026-09-20  D8 answered: keep the forbidden-word axis, report how often it actually binds (user)
 2026-09-20  D10 answered: keep the stopword language heuristic, validate it in the Phase 4 hand-labelling (user)
-2026-09-20  D11 raised: the rewind policies are ill-defined on prose responses; found in the smoke test, blocks Phase 2 (Claude)
+2026-09-20  D11 raised: the rewind policies are ill-defined on prose responses; found in the smoke test, blocks Phase 2 (AI assistant)
 2026-09-20  D11 answered: every task prompt asks for a bulleted list; list format is testbed, not constraint (user)
 2026-09-20  D2 answered: rewind-half keeps the first floor(n/2) COMPLETE items; the old "last item" option was discarded after it was shown to be identical to rewind-line (user)
 2026-09-20  grid answered: run the FULL grid, no reduction - 16,500 generations per model, ~37 h across three models (user)
-2026-09-20  D11/D2 fixes verified on a re-run smoke: rewind-line kept-nothing 12/30 -> 0/30; rewind-half fragments 30/30 -> 0/30; cost axis now monotonic 5.8 < 17.8 < 31.8 words (Claude)
-2026-09-20  Phase 2 launched: full grid, qwen2.5:7b then llama3.1:8b, via Windows scheduled task "InterruptPolicyPhase2" running run_phase2.cmd (Claude)
-2026-09-20  Ollama model store moved C: -> D:\ollama-models; C: was at 0.7 GB free. Pagefile moved to D by the user; C: 0.7 -> 38 GB free (user + Claude)
+2026-09-20  D11/D2 fixes verified on a re-run smoke: rewind-line kept-nothing 12/30 -> 0/30; rewind-half fragments 30/30 -> 0/30; cost axis now monotonic 5.8 < 17.8 < 31.8 words (AI assistant)
+2026-09-20  Phase 2 launched: full grid, qwen2.5:7b then llama3.1:8b, via Windows scheduled task "InterruptPolicyPhase2" running run_phase2.cmd (AI assistant)
+2026-09-20  Ollama model store moved C: -> D:\ollama-models; C: was at 0.7 GB free. Pagefile moved to D by the user; C: 0.7 -> 38 GB free (user + AI assistant)
 2026-09-20  19:49 Q1 answered: hypothesis set replaced. H0 verbatim; new H1/H2/H3; old H3 -> H4; new H5. Old H1/H2 demoted to sanity checks (reviewer)
 2026-09-20  19:49 Q2 answered: option (a) - llama finishes its six policies, then continue-inline runs on both models as one symmetric pass (reviewer)
-2026-09-27  1.5B baseline complete: 19,500 generations, gate PASS both files, rescore changed 0 verdicts, 100% GPU throughout (Claude)
-2026-09-27  FOUND AND FIXED: mechanism.tex and results.tex carried NOSYS-era figures; canonical output was never saved so there was nothing to diff. No conclusion changes. (Claude)
-2026-09-27  canonical.py: intersection guard was len(store)==2 and silently died on the third model; now keyed to MAIN_MODELS (Claude)
-2026-09-27  canonical.py now prints the marker-relaxed ceiling, the last paper figure that was derived by hand (Claude)
-2026-09-27  figures.py was plotting a THIRD population (per-row base_passed, and the 1.5B figures came from the abandoned CPU run); added --canonical and regenerated all 12 (Claude)
-2026-09-27  OPEN for user: does the same-task paragraph stay on the 156-task two-model intersection, or move to the 72-task three-way? Recommendation (a), keep 156. (Claude)
+2026-09-27  1.5B baseline complete: 19,500 generations, gate PASS both files, rescore changed 0 verdicts, 100% GPU throughout (AI assistant)
+2026-09-27  FOUND AND FIXED: mechanism.tex and results.tex carried NOSYS-era figures; canonical output was never saved so there was nothing to diff. No conclusion changes. (AI assistant)
+2026-09-27  canonical.py: intersection guard was len(store)==2 and silently died on the third model; now keyed to MAIN_MODELS (AI assistant)
+2026-09-27  canonical.py now prints the marker-relaxed ceiling, the last paper figure that was derived by hand (AI assistant)
+2026-09-27  figures.py was plotting a THIRD population (per-row base_passed, and the 1.5B figures came from the abandoned CPU run); added --canonical and regenerated all 12 (AI assistant)
+2026-09-27  OPEN for user: does the same-task paragraph stay on the 156-task two-model intersection, or move to the 72-task three-way? Recommendation (a), keep 156. (AI assistant)
 2026-09-27  reviewer fix 1: "changes which policy wins"/"changes the answer" removed from results.tex and REVIEW_6; H0 failed on all three models and the supported claim is the hidden 54-64 point deficit (reviewer)
-2026-09-27  reviewer fix 2: paired == marginal EXACTLY on all three models (-63.9365 vs 63.9365 on llama); grid balanced at 9 rows per task per policy; canonical now asserts the identity every run (Claude)
-2026-09-27  reviewer fix 3: continue-inline D_acc CIs are -1.9 [-6.0,+2.2] qwen (SPANS ZERO), -10.7 [-15.7,-5.8] llama, -13.1 [-19.0,-7.5] 1.5b; "only negative" softened to "only policy last-turn scoring does not flatter" (Claude)
+2026-09-27  reviewer fix 2: paired == marginal EXACTLY on all three models (-63.9365 vs 63.9365 on llama); grid balanced at 9 rows per task per policy; canonical now asserts the identity every run (AI assistant)
+2026-09-27  reviewer fix 3: continue-inline D_acc CIs are -1.9 [-6.0,+2.2] qwen (SPANS ZERO), -10.7 [-15.7,-5.8] llama, -13.1 [-19.0,-7.5] 1.5b; "only negative" softened to "only policy last-turn scoring does not flatter" (AI assistant)
 2026-09-27  reviewer decision (a): same-task paragraph stays on the 156-task two-model intersection; 1.5B reported on its own 89 tasks (reviewer)
 2026-09-27  reviewer decision (b): prose stratum runs first; 1.5B at num_predict 600 only if the GPU is free before full-draft review, else keep the 300-cap caveat (reviewer)
-2026-09-27  prose stratum: case and language axes EXCLUDED by measurement, semicolon counts as a clause boundary, 4 pre-flights; see the section above (Claude)
-2026-09-27  found by the checker: results.tex carried a stale continue-inline D_acc of -6.8 (correct -1.9); the first checker used substring matching and missed it, now matches on number boundaries (Claude)
+2026-09-27  prose stratum: case and language axes EXCLUDED by measurement, semicolon counts as a clause boundary, 4 pre-flights; see the section above (AI assistant)
+2026-09-27  found by the checker: results.tex carried a stale continue-inline D_acc of -6.8 (correct -1.9); the first checker used substring matching and missed it, now matches on number boundaries (AI assistant)
 2026-09-28  citation verification CLOSED, all three items (reviewer block of 09-25, received today); 
 eedcheck macro deleted (reviewer)
 2026-09-28  no exactly-N-sentences run for v1; written up as the first extension (reviewer)
 2026-09-28  venue anchored: arXiv now, AAAI-27 workshop chosen after the list goes public 2026-10-02 (reviewer)
-2026-09-28  MiKTeX installed with the user's authorisation; main.tex + intro + conclusion written; FIRST PDF, 25 pages, clean (Claude)
-2026-09-28  the build found 8 table rows terminated by one backslash that three checkers had passed; broken_row_ends() added with tests (Claude)
-2026-09-28  CLAUDE.md line 12 updated to the supported claim, with a note recording the old wording (user, via reviewer)
-2026-09-30  ACL two-column template adopted; four figures added; arXiv bundle built (Claude)
-2026-09-30  REVIEWER FOUND: llama continue-inline raw prompt omitted <|begin_of_text|>; H4 on llama confounded. Template fixed, both llama inline passes re-run, confounded runs kept as *_NOBOS (reviewer + Claude)
-2026-09-30  two unit tests had ENCODED the BOS defect rather than catching it; replaced with a tokenizer-level divergence test, verified to fail on the bug (Claude)
+2026-09-28  MiKTeX installed with the user's authorisation; main.tex + intro + conclusion written; FIRST PDF, 25 pages, clean (AI assistant)
+2026-09-28  the build found 8 table rows terminated by one backslash that three checkers had passed; broken_row_ends() added with tests (AI assistant)
+2026-09-28  PROJECT_RULES.md line 12 updated to the supported claim, with a note recording the old wording (user, via reviewer)
+2026-09-30  ACL two-column template adopted; four figures added; arXiv bundle built (AI assistant)
+2026-09-30  REVIEWER FOUND: llama continue-inline raw prompt omitted <|begin_of_text|>; H4 on llama confounded. Template fixed, both llama inline passes re-run, confounded runs kept as *_NOBOS (reviewer + AI assistant)
+2026-09-30  two unit tests had ENCODED the BOS defect rather than catching it; replaced with a tokenizer-level divergence test, verified to fail on the bug (AI assistant)
 2026-09-30  cost claims scoped to qwen2.5:7b in intro, results and conclusion; cost is reported on qwen only (reviewer)
-2026-09-30  diff_canonical.py added: check_paper_numbers cannot see a figure that MOVED, only one that is absent (Claude)
+2026-09-30  diff_canonical.py added: check_paper_numbers cannot see a figure that MOVED, only one that is absent (AI assistant)
 2026-10-01  REVIEW_9: independent audit found 10 false or unsupported claims in v1, all contradictions with our own tables; v2 installed (reviewer + two independent readers)
-2026-10-01  restart pair PAIRED bootstrap run for the first time: qwen +0.4 spans zero, llama -4.1 and 1.5B -11.5 do not; "jointly the ceiling" is qwen-only (Claude)
-2026-10-01  duplication measure documented: computed ONLY on count-constrained rows, 1,302 of 2,250 for qwen continue-turn; the circularity is total within that population (Claude)
-2026-10-01  bands without continue-inline: partial is AHEAD of none on both models, so the "worse than none" framing is withdrawn (Claude)
-2026-10-01  two claims about our own checker were overstated; both corrected to what it does (Claude)
-2026-10-01  "cheapest policy" survived REVIEW_9 defect #2 in two tracked files outside the paper (README.md, CLAUDE.md); both corrected to "naive policy", CLAUDE.md carries a dated note (Claude)
-2026-10-01  OPEN for reviewer: Section 5.8 says `restart-merged` "drops to fifth" under KV-reuse. True on both models, but on llama ranks 2-5 span 1.6 tokens and no cost interval is reported anywhere. Options (a) and (b) below. Recommendation (a). (Claude)
+2026-10-01  restart pair PAIRED bootstrap run for the first time: qwen +0.4 spans zero, llama -4.1 and 1.5B -11.5 do not; "jointly the ceiling" is qwen-only (AI assistant)
+2026-10-01  duplication measure documented: computed ONLY on count-constrained rows, 1,302 of 2,250 for qwen continue-turn; the circularity is total within that population (AI assistant)
+2026-10-01  bands without continue-inline: partial is AHEAD of none on both models, so the "worse than none" framing is withdrawn (AI assistant)
+2026-10-01  two claims about our own checker were overstated; both corrected to what it does (AI assistant)
+2026-10-01  "cheapest policy" survived REVIEW_9 defect #2 in two tracked files outside the paper (README.md, PROJECT_RULES.md); both corrected to "naive policy", PROJECT_RULES.md carries a dated note (AI assistant)
+2026-10-01  OPEN for reviewer: Section 5.8 says `restart-merged` "drops to fifth" under KV-reuse. True on both models, but on llama ranks 2-5 span 1.6 tokens and no cost interval is reported anywhere. Options (a) and (b) below. Recommendation (a). (AI assistant)
 2026-10-02  cost dispersion RESOLVED, option (a): Section 5.10 now flags the llama near-tie and states that costs are means without intervals (reviewer)
-2026-10-02  Tables 6 and 7 now name the duplication population; verified first that the count-constrained subset is 1,302 for all three f=0 policies on qwen, 948 dropped each, dup reproducing 91.2/82.1/46.6 exactly (Claude)
+2026-10-02  Tables 6 and 7 now name the duplication population; verified first that the count-constrained subset is 1,302 for all three f=0 policies on qwen, 948 dropped each, dup reproducing 91.2/82.1/46.6 exactly (AI assistant)
 2026-10-02  related_work: the "primary predictor" claim for duplication withdrawn; Section 6.4 contradicts it on qwen (reviewer)
-2026-10-02  FOUND AND FIXED: the REVIEW_9 H5-TEXT fill doubled its own lead-in, so Section 5.9 read "H5 predicted that H5 predicted that" and shipped in the committed PDF. Inserted as one 253-char line, which is how it escaped reading. (Claude)
-2026-10-02  INTERPRETATION, flagged to the reviewer: "Table 7 caption, second sentence: <text>" was read as REPLACE, so "What differs among them is whether the interruption crosses a turn boundary" is gone from the caption. It is still said in the body immediately below the table. (Claude)
-2026-10-02  neither C1 conditional triggered: qwen +0.4 [-1.9,+2.9] spans zero as predicted, llama -4.1 [-7.7,-0.7] excludes zero as predicted, so no H5 verdict change (Claude)
+2026-10-02  FOUND AND FIXED: the REVIEW_9 H5-TEXT fill doubled its own lead-in, so Section 5.9 read "H5 predicted that H5 predicted that" and shipped in the committed PDF. Inserted as one 253-char line, which is how it escaped reading. (AI assistant)
+2026-10-02  INTERPRETATION, flagged to the reviewer: "Table 7 caption, second sentence: <text>" was read as REPLACE, so "What differs among them is whether the interruption crosses a turn boundary" is gone from the caption. It is still said in the body immediately below the table. (AI assistant)
+2026-10-02  neither C1 conditional triggered: qwen +0.4 [-1.9,+2.9] spans zero as predicted, llama -4.1 [-7.7,-0.7] excludes zero as predicted, so no H5 verdict change (AI assistant)
 2026-10-02  the 96.4% duplication claim in the intro and Section 5.3 now reads "of the interruptions where an item count is in force" (reviewer)
-2026-10-02  no table in the paper or appendix prints a prose-stratum duplication figure (appendix says "duplication" zero times), so DUP-DEF now points prose re-emission at prefix echo instead of describing a clause-repeat fallback (reviewer, condition checked by Claude)
+2026-10-02  no table in the paper or appendix prints a prose-stratum duplication figure (appendix says "duplication" zero times), so DUP-DEF now points prose re-emission at prefix echo instead of describing a clause-repeat fallback (reviewer, condition checked by the AI assistant)
 2026-10-02  E3 sentences say "number" not "figure"; "figure" collided with Figures (reviewer)
-2026-10-02  H4-TIMING KEPT, condition not met: H4's wording was NOT carried over unchanged between the 18:57:15 and 19:49:48 sets. The prediction is identical but the text was compressed -- the mechanism parenthetical was dropped and "currently prompts" was hedged to "appears to cue" (Claude)
+2026-10-02  H4-TIMING KEPT, condition not met: H4's wording was NOT carried over unchanged between the 18:57:15 and 19:49:48 sets. The prediction is identical but the text was compressed -- the mechanism parenthetical was dropped and "currently prompts" was hedged to "appears to cue" (AI assistant)
 2026-09-20  19:49 Q3 answered: YES to the full 1.5B grid, queued after continue-inline on both main models. Phase 3 and 4 proceed without waiting for it (reviewer)
 2026-09-20  19:49 Q4 answered: keep restart-with-trace; its domination is now H5, a reportable negative result (reviewer)
 2026-09-20  19:49 item 7: compute cost re-based on deterministic llama_cpp tokenisation of the GGUF vocab, reported under no-cache AND KV-reuse accountings (reviewer)
@@ -80,7 +80,7 @@ exist and no 7B figure has been produced.
 
 v1 below is left intact rather than edited, for the record.
 
-**H0 (headline, verbatim, unchanged from CLAUDE.md).** The accounting rule — scoring
+**H0 (headline, verbatim, unchanged from PROJECT_RULES.md).** The accounting rule — scoring
 everything the user received vs. only the last turn — changes which policy wins.
 
 **H1.** `restart-merged` is the correctness ceiling at **every cut point** on **both**
@@ -120,7 +120,7 @@ writing, `results/qwen2.5_7b-instruct-q4_K_M.jsonl` held 6,542 of 16,500 rows an
 `summarize.py` had **not** been run against it — the only 7B figure anyone has looked at is
 the row count. The 1.5B smoke results were visible and are cited below where relevant.
 
-The headline claim is **not** reworded (reviewer item 4). It stands as written in CLAUDE.md
+The headline claim is **not** reworded (reviewer item 4). It stands as written in PROJECT_RULES.md
 and is tested, not assumed:
 
 **H0 (headline, as originally stated).** The accounting rule — scoring everything the user
@@ -350,7 +350,7 @@ notified 2026-09-25. Last cycle's pattern is the guide: AAAI-26 workshop submiss
 to organisers on **2025-11-05** with individual extensions, and that program included a
 dialogue-agents workshop and one on trusting and controlling agentic AI. Plan: pick the
 best-fitting dialogue / agents / evaluation workshop on Oct 2 and reformat to the AAAI
-template. Non-archival, so it does not foreclose a later venue. **Claude Code has not seen the
+template. Non-archival, so it does not foreclose a later venue. **the AI assistant has not seen the
 AAAI-27 list and will not name candidate workshops until it is published.**
 
 ## PROSE STRATUM — designed 2026-09-27, four pre-flights before any grid ran
@@ -522,7 +522,7 @@ intersection is 72 tasks, because the 1.5B model base-passes only 89 of 300.
       descriptive baseline, not part of the matched comparison.
 - (b) Move the same-task paragraph to the 72-task three-way intersection, so all three models
       are compared on identical tasks. Costs half the tasks and widens every interval.
-Claude Code's recommendation: (a). The 1.5B model is in the design as a capability baseline, and
+the AI assistant's recommendation: (a). The 1.5B model is in the design as a capability baseline, and
 n = 72 buys a third column at the price of the precision the paragraph exists to provide. Both
 sets of numbers are printed in `results/canonical_3models.txt` either way.
 
@@ -1111,7 +1111,7 @@ different trio, these are renumbered before any 7B analysis is run — flagged t
 
 Ollama has NO autostart entry on this machine, and a server started from inside a chat
 session dies with it. Phase 2 therefore runs as a Windows scheduled task, which starts its
-own Ollama if the API is not answering. It survives Claude Code being closed.
+own Ollama if the API is not answering. It survives the AI assistant being closed.
 
     check progress   grep -c "" results/qwen2.5_7b-instruct-q4_K_M.jsonl
     live log         tail -5 logs/qwen7b.log
@@ -1127,10 +1127,10 @@ hiccup across 16,500 localhost calls should not end a night's run.
 
 ---
 
-## Resolved by Claude Code (stated here so a referee can find them)
+## Resolved by the AI assistant (stated here so a referee can find them)
 
 **D4 — "by tokens" means whitespace words.**
-CLAUDE.md specifies cut points at 25/50/75% "by tokens". Ollama exposes no tokenizer
+PROJECT_RULES.md specifies cut points at 25/50/75% "by tokens". Ollama exposes no tokenizer
 endpoint, so slicing by true model tokens is not available without shipping a second
 tokenizer that may not match the served weights. Cuts and retraction costs are therefore
 measured in whitespace words. This is deterministic, reproducible, and off by a small
@@ -1193,7 +1193,7 @@ reasonably ask why ranks are asserted on a table with no error bars.
   footnote; Table 4 is already a `table*` at seven rows by four numeric columns, so width
   needs measuring before committing to columns.
 
-Not picked. Per CLAUDE.md both options are recorded here for the reviewer.
+Not picked. Per PROJECT_RULES.md both options are recorded here for the reviewer.
 
 ## Open — need the user's answer
 
@@ -1211,7 +1211,7 @@ Switching is a config change, but it changes what gets generated, so it must be 
 before the main runs.
 
 **D3 — Include one frontier model via a free-tier API?**
-Optional. Needs a key from the user. Zero API budget otherwise (CLAUDE.md).
+Optional. Needs a key from the user. Zero API budget otherwise (PROJECT_RULES.md).
 
 **D8 — Forbidden-word constraints are often vacuously satisfied. (Found during Phase 1.)**
 `forbidden_word` draws from a generic pool (very, really, great, amazing, simply, just).
@@ -1224,7 +1224,7 @@ of constraints are on this axis, so a meaningful share of cells may be measuring
       then always bites — but tasks become model-dependent, so the task set is no longer
       shared across models and cross-model comparison weakens.
 - (c) Drop the axis and redistribute to the other five.
-Claude Code's recommendation: (a) for now, and report the bind rate in the paper. Revisit
+the AI assistant's recommendation: (a) for now, and report the bind rate in the paper. Revisit
 only if the smoke test shows it is near-totally vacuous.
 
 **D11 — The rewind policies are ill-defined when the response is prose. (Found in the smoke test; blocks Phase 2.)**
@@ -1252,7 +1252,7 @@ Figure 1 would be uninterpretable for both.
       and defend, and sentence splitting is its own source of bugs.
 - (c) Ship as is and report the degeneration. Honest, but hands a referee an easy attack
       on two of six policies.
-Claude Code's recommendation: (a). It removes the confound outright, costs one line in the
+the AI assistant's recommendation: (a). It removes the confound outright, costs one line in the
 prompt builder, and keeps the testbed comparable to the pilot.
 
 **D10 — The language verifier is a stopword heuristic, not a real language detector.**
@@ -1262,5 +1262,5 @@ is not `langdetect`. Language is ~10% of constraints.
 - (a) Keep the heuristic; it is dependency-free, deterministic, and tested.
 - (b) Add `langdetect`/`fasttext` as a dependency for a stronger check.
 - (c) Drop the language axis.
-Claude Code's recommendation: (a), with the hand-verification round in Phase 4 used to
+the AI assistant's recommendation: (a), with the hand-verification round in Phase 4 used to
 confirm it. If human agreement on language-constrained items is below 90%, switch to (b).

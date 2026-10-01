@@ -1,4 +1,4 @@
-# Project: Recovery policies for mid-generation interruption in LLMs
+# Project rules: recovery policies for mid-generation interruption in LLMs
 
 Research paper (target: arXiv preprint, then an ACL/EMNLP-style workshop).
 Working title: "Rewind, Restart, or Continue? Recovery Policies for Mid-Generation
@@ -76,6 +76,6 @@ Metrics per row: effective-response pass, last-turn pass, failure label
 - When something is ambiguous, write the two options in DECISIONS.md and ask; don't pick.
 
 ## Division of labour
-- Claude Code: environment, code, runs, analysis, figures, LaTeX draft.
+- AI assistant: environment, code, runs, analysis, figures, LaTeX draft.
 - User: decisions logged in DECISIONS.md, hand-verification of 50 effective responses,
   the abstract and the limitations section in his own words.

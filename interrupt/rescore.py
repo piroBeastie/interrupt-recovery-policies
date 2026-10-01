@@ -5,7 +5,7 @@ rescore.py - recompute verdicts on stored text after a verifier fix.
 fixing a verifier does not change any existing result until the rows are rescored. No model
 is involved: the response text is already on disk, only the scoring is redone.
 
-Results are append-only (CLAUDE.md), so the original file is never touched — a new
+Results are append-only (PROJECT_RULES.md), so the original file is never touched — a new
 `*_rescored.jsonl` is written alongside it and a diff summary is printed, so the effect of
 the fix on every headline number is visible rather than silent.
 

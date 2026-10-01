@@ -1,5 +1,5 @@
 """
-Unit tests for every verifier. CLAUDE.md: "Verifiers get unit tests before any model run.
+Unit tests for every verifier. PROJECT_RULES.md: "Verifiers get unit tests before any model run.
 A wrong verifier poisons everything."
 
 Each test states a case a model actually produces, not a synthetic string, so a failure

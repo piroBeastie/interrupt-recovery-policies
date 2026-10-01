@@ -99,5 +99,5 @@ grid reduction is needed and the full design runs within PLAN.md's budget.
 
 D8 keep forbidden-word axis and report bind rate · D10 keep stopword language heuristic,
 validate in Phase 4 · D11 list format is testbed · D2 rewind-half = half the complete items
-· grid = full, no reduction. D4/D5/D6/D7 resolved by Claude Code and documented in
+· grid = full, no reduction. D4/D5/D6/D7 resolved by the AI assistant and documented in
 DECISIONS.md. D1 (policy vs baseline) and D3 (frontier API) remain open and block nothing.

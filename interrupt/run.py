@@ -2,7 +2,7 @@
 run.py - resumable experiment runner.
 
 One JSONL row per generation, appended and flushed immediately. Re-running the same
-command skips rows already present (CLAUDE.md: "Long runs must be resumable"), so an
+command skips rows already present (PROJECT_RULES.md: "Long runs must be resumable"), so an
 overnight job that dies at 70% resumes from 70%.
 
 Per task and model the uninterrupted base response is generated once, scored against the
@@ -399,7 +399,7 @@ def _progress(n, total, t0, lat):
 
 def estimate(args):
     """
-    Time a handful of real generations, then project the full grid. CLAUDE.md requires
+    Time a handful of real generations, then project the full grid. PROJECT_RULES.md requires
     this before any run longer than 30 minutes.
     """
     tasks = list(load_tasks(args))

@@ -189,7 +189,7 @@ def prose_instruction_for(spec):
     resuming would have mixed two prompt versions in one file.
 
     The verifier is unchanged -- it checks that the word appears in the response -- so this
-    keeps CLAUDE.md's rule that the instruction matches the verifier exactly.
+    keeps PROJECT_RULES.md's rule that the instruction matches the verifier exactly.
     """
     if spec["type"] == "required_keyword":
         return "Your answer must mention the word '{}'.".format(spec["word"])

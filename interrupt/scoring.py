@@ -2,9 +2,9 @@
 scoring.py - turn a response into a pass/fail verdict and a failure label.
 
 Split out of run.py so the labelling rules are unit-testable without touching a model
-(CLAUDE.md: a wrong verifier poisons everything - the same goes for a wrong label rule).
+(PROJECT_RULES.md: a wrong verifier poisons everything - the same goes for a wrong label rule).
 
-Labels follow the EchoChain vocabulary cited in CLAUDE.md:
+Labels follow the EchoChain vocabulary cited in PROJECT_RULES.md:
   pass         - the update was applied and nothing previously required was broken
   inertia      - the update was ignored; the pre-existing constraints still hold
   displacement - the update was applied but a pre-existing constraint was broken

@@ -1,6 +1,6 @@
 @echo off
 REM qwen2.5:1.5b small-model baseline, full grid.
-REM Detached via scheduled task so it survives Claude Code closing. Resumable: re-running
+REM Detached via scheduled task so it survives the editor closing. Resumable: re-running
 REM skips every generation already in the output file.
 REM
 REM Ollama is PINNED to 0.34.2 to match the qwen2.5:7b and llama3.1:8b runs. Only

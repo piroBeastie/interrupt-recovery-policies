@@ -39,10 +39,10 @@ Acceptance: a RESULTS.md with every number traceable to a script and results fil
   re-run summarize.py (no new generation needed).
 
 ## Phase 5 — Paper
-- LaTeX, ACL template, 8 pages + appendix. Sections: intro, related work (from CLAUDE.md
+- LaTeX, ACL template, 8 pages + appendix. Sections: intro, related work (from PROJECT_RULES.md
   list), testbed, policies, results, analysis, limitations (text-only, 4-bit models, synthetic
   tasks, no voice), conclusion. Release code + tasks.jsonl + results.
-- User writes the abstract and limitations first; Claude Code writes the rest, then reconciles.
+- User writes the abstract and limitations first; the AI assistant writes the rest, then reconciles.
 - Reviewer-proofing: an "accounting" paragraph explaining why effective-response scoring is
   the right metric for voice and chat-with-visible-partials, and last-turn for editable UIs.
 
@@ -62,7 +62,7 @@ the plan and the work do not drift apart. Full rationale in DECISIONS.md.
 
 ## A1. Generation count is 16,500 per model, not 16,200
 Phase 2 counts `300 x 3 x 3 x 6 = 16,200` interrupted generations. The runner additionally
-produces one uninterrupted **base** response per task (+300), which CLAUDE.md requires for
+produces one uninterrupted **base** response per task (+300), which PROJECT_RULES.md requires for
 base-pass restriction. Both numbers are correct; they count different things. The paper
 states 16,500 total, of which 16,200 are interrupted.
 

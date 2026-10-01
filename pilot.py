@@ -10,7 +10,7 @@ Metrics: pass / inertia (update ignored) / displacement (original constraint bro
 import json, re, time, sys
 from llama_cpp import Llama
 
-MODEL = "/home/claude/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+MODEL = "models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 CUT_FRAC = 0.4
 WORDS_PER_ITEM = 20
 
@@ -113,7 +113,7 @@ def main():
                 print(f"  {kind:9s} {pol:9s} -> {sc['label']:13s} items={sc['items']} words={sc['words']} "
                       f"kw={sc['kw']} extra={sc['extra']} retracted={retracted} regen={ct} "
                       f"[{time.time()-t0:.0f}s]", flush=True)
-    with open("/home/claude/pilot_results.jsonl", "a") as f:
+    with open("pilot_results.jsonl", "a") as f:
         for r in rows: f.write(json.dumps(r) + "\n")
     # summary
     from collections import Counter, defaultdict

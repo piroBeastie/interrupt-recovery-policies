@@ -1,7 +1,7 @@
 """
 verifiers.py - one rule-based checker per constraint type.
 
-A wrong verifier poisons every downstream number (CLAUDE.md), so each function here is
+A wrong verifier poisons every downstream number (PROJECT_RULES.md), so each function here is
 deliberately strict, total (never raises on odd input), and covered by tests/test_verifiers.py.
 
 Constraint specs are plain dicts with a "type" key:
@@ -201,7 +201,7 @@ VERIFIERS = {
 }
 
 # Each constraint type occupies an axis; a task never gets two constraints on one axis
-# (CLAUDE.md: "Constraints must be independent").
+# (PROJECT_RULES.md: "Constraints must be independent").
 AXIS = {
     "item_count": "count",
     "required_keyword": "lexical_include",
