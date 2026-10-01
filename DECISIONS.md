@@ -50,6 +50,12 @@ eedcheck macro deleted (reviewer)
 2026-10-01  two claims about our own checker were overstated; both corrected to what it does (Claude)
 2026-10-01  "cheapest policy" survived REVIEW_9 defect #2 in two tracked files outside the paper (README.md, CLAUDE.md); both corrected to "naive policy", CLAUDE.md carries a dated note (Claude)
 2026-10-01  OPEN for reviewer: Section 5.8 says `restart-merged` "drops to fifth" under KV-reuse. True on both models, but on llama ranks 2-5 span 1.6 tokens and no cost interval is reported anywhere. Options (a) and (b) below. Recommendation (a). (Claude)
+2026-10-02  cost dispersion RESOLVED, option (a): Section 5.10 now flags the llama near-tie and states that costs are means without intervals (reviewer)
+2026-10-02  Tables 6 and 7 now name the duplication population; verified first that the count-constrained subset is 1,302 for all three f=0 policies on qwen, 948 dropped each, dup reproducing 91.2/82.1/46.6 exactly (Claude)
+2026-10-02  related_work: the "primary predictor" claim for duplication withdrawn; Section 6.4 contradicts it on qwen (reviewer)
+2026-10-02  FOUND AND FIXED: the REVIEW_9 H5-TEXT fill doubled its own lead-in, so Section 5.9 read "H5 predicted that H5 predicted that" and shipped in the committed PDF. Inserted as one 253-char line, which is how it escaped reading. (Claude)
+2026-10-02  INTERPRETATION, flagged to the reviewer: "Table 7 caption, second sentence: <text>" was read as REPLACE, so "What differs among them is whether the interruption crosses a turn boundary" is gone from the caption. It is still said in the body immediately below the table. (Claude)
+2026-10-02  neither C1 conditional triggered: qwen +0.4 [-1.9,+2.9] spans zero as predicted, llama -4.1 [-7.7,-0.7] excludes zero as predicted, so no H5 verdict change (Claude)
 2026-09-20  19:49 Q3 answered: YES to the full 1.5B grid, queued after continue-inline on both main models. Phase 3 and 4 proceed without waiting for it (reviewer)
 2026-09-20  19:49 Q4 answered: keep restart-with-trace; its domination is now H5, a reportable negative result (reviewer)
 2026-09-20  19:49 item 7: compute cost re-based on deterministic llama_cpp tokenisation of the GGUF vocab, reported under no-cache AND KV-reuse accountings (reviewer)
@@ -1156,6 +1162,8 @@ honouring the dropped rule anyway is recorded as `dropped_still_held` — inform
 not a failure. Retraction rows should be read from a 2-way table, not the 4-way one.
 
 ---
+
+## RESOLVED 2026-10-02 — option (a). Kept below as the record of what was weighed.
 
 ## Open — the cost table reports no dispersion, 2026-10-01
 
