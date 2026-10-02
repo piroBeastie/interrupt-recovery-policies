@@ -53,3 +53,4 @@ results/superseded/
 
 # Curated share bundle for review; derived from the tracked tree.
 dist/interrupt-recovery-policies_for-review.zip
+dist/interrupt-recovery-policies_complete.zip
