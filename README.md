@@ -89,16 +89,26 @@ present. Full grid is roughly 21 hours of GPU time across the three models on an
 
 ## Data
 
-The raw generations are **315 MB** across 16 JSONL files and are distributed as a
+The raw generations are **358 MB across 34 JSONL files** and are distributed as a
 **release asset**, not in the git tree. Each row carries the model tag, quantization, Ollama
 version, seed, `num_predict`, `num_ctx`, GPU/CPU placement, cut point, policy, interruption
 type, the partial response, the continuation, the effective response, per-constraint results,
 token counts and wall time.
 
-Files named `*_NOSYS.jsonl` and `*_ABANDONED*.jsonl` are superseded runs, retained deliberately
-under the project's append-only rule and never loaded by the analysis. `*_rescored.jsonl` are
-the files to use: they carry verdicts recomputed after a verifier fix, on identical stored
-text.
+Most of those files are deliberately **not** the reported population. Reading a number out of
+the wrong one will disagree with the paper, so the breakdown is exact:
+
+| | files | size | what it is |
+|---|---|---|---|
+| `*_rescored.jsonl` | 6 | 138 MB | **the reported runs.** Verdicts recomputed after a verifier fix, on identical stored text. These are the files to use. |
+| originals, no suffix | 10 | 172 MB | the same generations before that rescoring. Kept under the append-only rule. |
+| `*_NOSYS`, `*_NOBOS` | 6 | 38 MB | two confounded raw-prompt passes, a missing system block and a missing BOS token. Reported as ablations in Appendix A.12 and never loaded. |
+| `*_ABANDONED*` | 4 | 8 MB | runs stopped for a stated reason: a CPU run, an Ollama version change, a prose pass whose prompts used a word the format forbids. |
+| `smoke_*`, `preflight_*` | 8 | 2 MB | pipeline and task-design checks, six to a few hundred rows. Never paper numbers. |
+
+The authoritative list is `MODELS` and `PROSE_MODELS` at the top of `interrupt/canonical.py`:
+those are the only files the analysis opens. If a figure you compute disagrees with the paper,
+check that list first.
 
 ## Licence
 
