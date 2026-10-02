@@ -15,12 +15,19 @@ new turn, statistically indistinguishable from the best one.
 
 Paper: `paper/main.pdf` (built from `paper/main.tex`).
 
+**The arXiv preprint corresponds to tag `v1.1`.** `v1.0` is the first public release and is
+left where it is; it differs only in the appendix, where two tables were typeset rather than
+dumped as monospace and four pre-audit sentences were corrected. The raw generations are
+attached to the `v1.0` release and are unchanged by either tag.
+
 ---
 
 ## Reproduce every number in the paper
 
-Every quantitative figure in the paper is emitted by one script over one declared population,
-and a checker verifies that no number in the text comes from anywhere else.
+Every quantitative figure in the paper is emitted by one script over one declared population.
+A checker verifies each number in the body against that script's output, with a documented
+list of exceptions for numbers quoted from cited work and for the description of the
+apparatus; the appendix is generated from the same script and from the task definitions.
 
 ```bash
 python -m interrupt.canonical                 > results/canonical_3models.txt

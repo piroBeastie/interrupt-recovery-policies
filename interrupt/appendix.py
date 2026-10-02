@@ -15,6 +15,7 @@ build its content first and write to a temporary file, then move it into place.
 """
 import io
 import re
+import textwrap
 from collections import Counter
 
 from .policies import CONTINUE_INSTRUCTION, RAW_TEMPLATES
@@ -112,10 +113,83 @@ def _canonical_rows(header, path="results/canonical_3models.txt"):
     return out or None
 
 
+POLICY_NAMES = {"continue-turn", "continue-inline", "continue-instructed", "rewind-line",
+                "rewind-half", "restart-merged", "restart-with-trace"}
+
+
+def _canonical_model_rows(header, path="results/canonical_3models.txt"):
+    """
+    One canonical section that repeats a policy table per model, as
+    [(model, [n, restricted_n] or [], [row fields, ...]), ...].
+
+    _canonical_rows stops at the first blank line, so on a section like FULL SET it returns
+    the first model only. These tables are typeset rather than dumped verbatim, so each
+    model's rows have to be kept apart.
+    """
+    try:
+        t = io.open(path, encoding="utf-8").read()
+    except FileNotFoundError:
+        return None
+    i = t.find(header)
+    if i < 0:
+        return None
+    out = []
+    for line in t[i:].split("\n")[1:]:
+        if line.startswith("### "):
+            break
+        f = line.split()
+        if not f:
+            continue
+        if f[0] in POLICY_NAMES:
+            if out:
+                out[-1][2].append(f)
+            continue
+        m = re.match(r"(\S+:\S+)\s+n=(\d+)(?:\s+\(restricted n=(\d+)\))?", line.strip())
+        if m:
+            out.append([m.group(1), [g for g in m.groups()[1:] if g], []])
+    return [b for b in out if b[2]] or None
+
+
+def _thousands(s):
+    """18900 -> 18{,}900, for a LaTeX table cell."""
+    s = str(s)
+    return s if len(s) < 4 else "{}{{,}}{}".format(s[:-3], s[-3:])
+
+
+def _wrap_prose(lines, width=92):
+    """
+    Re-wrap emitted prose so the generated file is readable in a diff.
+
+    Whitespace only: LaTeX treats a newline as a space, so wrapping cannot change the
+    rendered output. Three kinds of line are left exactly as emitted, because for them a
+    newline is NOT equivalent to a space:
+
+      * anything between \\begin{verbatim} and \\end{verbatim} -- the A.8 templates are code,
+        and a line break inside one would change the bytes it claims to reproduce
+      * tabular rows, which carry alignment in '&' and end with '\\\\'
+      * anything already short enough
+    """
+    out, verbatim = [], False
+    for line in lines:
+        if line.startswith(r"\begin{verbatim}"):
+            verbatim = True
+        elif line.startswith(r"\end{verbatim}"):
+            verbatim = False
+            out.append(line)
+            continue
+        if verbatim or len(line) <= width or "&" in line or "\\\\" in line:
+            out.append(line)
+            continue
+        out.extend(textwrap.wrap(line, width=width, break_long_words=False,
+                                 break_on_hyphens=False))
+    return out
+
+
 def main():
     tasks = list(generate())
     prose = list(generate_prose())
-    P = print
+    _lines = []
+    P = _lines.append
 
     P("% ============================================================================")
     P("% Appendix -- GENERATED. Do not edit by hand.")
@@ -330,7 +404,7 @@ def main():
         P(r"}")
     P("")
     P("Long templates are broken across lines at special-token boundaries only, and "
-      "\\textbf{continuation lines concatenate with no separator}, so a template read back "
+      "continuation lines concatenate with no separator, so a template read back "
       "from this listing is byte-identical to the one in the code.")
     P("")
     P("The system block is included because the chat API injects one from the model file; "
@@ -354,18 +428,35 @@ def main():
           "the ceiling on that model "
           r"(Table~\ref{tab:fullset-dump}).")
         P("")
-        # A full-width float: these rows are ~70 characters and cannot be rewrapped without
-        # destroying the column alignment, so they will not fit a 229pt column at any
-        # readable size. table* gives 455pt.
+        # Typeset rather than dumped. The verbatim version was a monospace block floating in
+        # a full-width float, which was the one place the paper looked unfinished. Five short
+        # columns across three model blocks still need more than a 229pt column, so the
+        # table* stays.
+        blocks = _canonical_model_rows("### FULL SET (no base-pass restriction)")
         P(r"\begin{table*}[t]")
-        P(r"\centering\scriptsize")
-        P(r"\begin{verbatim}")
-        for line in full:
-            P(line)
-        P(r"\end{verbatim}")
-        P(r"\caption{Every interrupted row, with no base-pass restriction. The restart pair "
-          r"reverses order between this table and the restricted population, which is why the "
-          r"two are reported as jointly the ceiling and never ranked.}")
+        P(r"\centering\small")
+        P(r"\begin{tabular}{lrrrr}")
+        P(r"\toprule")
+        P(r"policy & effective & last turn & $\Delta_{\mathrm{ceil}}$ & restricted \\")
+        for k, (model, ns, rows) in enumerate(blocks):
+            P(r"\midrule")
+            head = esc(model)
+            if len(ns) == 2:
+                head += ", $n = {}$ (restricted ${}$)".format(
+                    _thousands(ns[0]), _thousands(ns[1]))
+            P(r"\multicolumn{{5}}{{l}}{{\emph{{{}}}}} \\".format(head))
+            for r in rows:
+                P(r"{} & {} & {} & ${}$ & {} \\".format(
+                    r[0], r[1].replace("%", r"\%"), r[2].replace("%", r"\%"),
+                    r[3], r[4].replace("%", r"\%")))
+        P(r"\bottomrule")
+        P(r"\end{tabular}")
+        # Was "reverses order ... and never ranked", which is a qwen-only observation stated
+        # as if it held everywhere, and contradicted Sec. 5.1.
+        P(r"\caption{Every interrupted row, with no base-pass restriction. On qwen2.5:7b the "
+          r"restart pair reverses order between this table and the restricted population; on "
+          r"the other two models \texttt{restart-merged} leads in both, so the pair is "
+          r"treated jointly as the ceiling on qwen only.}")
         P(r"\label{tab:fullset-dump}")
         P(r"\end{table*}")
 
@@ -405,22 +496,35 @@ def main():
         P(r"\subsection{Pass rate by cut point}")
         P(r"\label{sec:appendix-bycut}")
         P("")
-        P("The values behind Figure~\\ref{fig:bycut}, in Table~\\ref{tab:bycut-dump}. Restarting is flat across the three cut "
-          "points; the rewind family collapses as the interruption lands later.")
+        # Was "Restarting is flat", which is false for restart-with-trace on llama.
+        P("The values behind Figure~\\ref{fig:bycut}, in Table~\\ref{tab:bycut-dump}. "
+          "\\texttt{restart-merged} is nearly constant across the three cut points on both "
+          "models, \\texttt{restart-with-trace} declines by five points on llama3.1:8b, and "
+          "the rewind family collapses as the interruption lands later.")
         P("")
-        # A full-width float, like the unrestricted dump. verbatim will not wrap and these
-        # rows measure ~300pt against a 229pt column, so shrinking the font merely made the
-        # overrun smaller rather than removing it; table* gives 455pt.
-        P(r"\begin{table*}[t]")
-        P(r"\centering\scriptsize")
-        P(r"\begin{verbatim}")
-        for line in bycut:
-            P(line)
-        P(r"\end{verbatim}")
-        P(r"\caption{Pass rate against cut point on qwen2.5:7b, the values behind "
-          r"Figure~\ref{fig:bycut}.}")
+        # Typeset, like the unrestricted table. Four short columns fit a 229pt column, so
+        # unlike the full-set table this one does not need the full width.
+        P(r"\begin{table}[t]")
+        P(r"\centering\small")
+        P(r"\begin{tabular}{lrrr}")
+        P(r"\toprule")
+        P(r"policy & 0.25 & 0.5 & 0.75 \\")
+        for model, header in (("qwen2.5:7b", "### qwen2.5:7b   effective pass rate by cut point"),
+                              ("llama3.1:8b", "### llama3.1:8b   effective pass rate by cut point")):
+            rows = _canonical_rows(header)
+            P(r"\midrule")
+            P(r"\multicolumn{{4}}{{l}}{{\emph{{{}}}}} \\".format(esc(model)))
+            for r in rows:
+                P(r"{} & {} & {} & {} \\".format(
+                    r[0], r[1].replace("%", r"\%"), r[2].replace("%", r"\%"),
+                    r[3].replace("%", r"\%")))
+        P(r"\bottomrule")
+        P(r"\end{tabular}")
+        # Was "on qwen2.5:7b" while the table carries both models.
+        P(r"\caption{Pass rate against cut point on qwen2.5:7b and llama3.1:8b, the values "
+          r"behind Figure~\ref{fig:bycut}.}")
         P(r"\label{tab:bycut-dump}")
-        P(r"\end{table*}")
+        P(r"\end{table}")
 
     # ---------------------------------------------------------------- NOSYS ablation
     P("")
@@ -432,9 +536,9 @@ def main():
       "the chat API had been sending, and in each case the policy differed from "
       "\\texttt{continue-turn} in two ways rather than one.")
     P("")
-    P("On qwen2.5:7b the raw prompt omitted the \\textbf{system block} the chat API injects "
+    P("On qwen2.5:7b the raw prompt omitted the system block the chat API injects "
       "from the model file, a 21-token difference. On llama3.1:8b it omitted the "
-      "\\textbf{BOS token} \\texttt{<|begin\\_of\\_text|>}, which the chat API prepends for "
+      "BOS token \\texttt{<|begin\\_of\\_text|>}, which the chat API prepends for "
       "that family and which ChatML does not use at all. The second was found from the cost "
       "table: llama's KV-reuse prompt cost equalled its no-cache cost exactly, meaning the "
       "raw prompt shared nothing with what the server had already evaluated, while qwen "
@@ -486,18 +590,20 @@ def main():
     P(r"\toprule")
     P(r"hypothesis & verdict \\")
     P(r"\midrule")
-    P(r"H0 the accounting rule reverses the ranking & \textbf{not supported}, all three models \\")
+    P(r"H0 the accounting rule reverses the ranking & not supported, all three models \\")
     P(r"H1 restart-merged is the ceiling at every cut & falsified on point estimate; CIs overlap \\")
-    P(r"H2 last-turn overstates the continue family & \textbf{supported} \\")
-    P(r"H3 a cheap policy reaches the ceiling & \textbf{not supported} \\")
-    P(r"H4 continue-inline beats continue-turn & \textbf{supported}, all three models \\")
+    P(r"H2 last-turn overstates the continue family & supported \\")
+    P(r"H3 a cheap policy reaches the ceiling & not supported \\")
+    P(r"H4 continue-inline beats continue-turn & supported, all three models \\")
     P(r"H5 restart-with-trace dominated on accuracy and tokens & partial: costlier on both "
       r"models, less accurate on llama but not on qwen \\")
     P(r"\bottomrule")
     P(r"\end{tabular}")
     P(r"\end{center}")
     P("")
-    P("Three of the six failed. They are reported as failures.")
+    P("Three of the six were not supported and are reported as such.")
+
+    print("\n".join(_wrap_prose(_lines)))
 
 
 if __name__ == "__main__":
