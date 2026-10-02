@@ -50,3 +50,6 @@ dist/arxiv_submission.zip
 # greps the repo and finds them has to work out which text is current. DECISIONS.md records
 # what changed and why.
 results/superseded/
+
+# Curated share bundle for review; derived from the tracked tree.
+dist/interrupt-recovery-policies_for-review.zip
