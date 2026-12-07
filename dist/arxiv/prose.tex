@@ -3,8 +3,8 @@
 
 Every result so far concerns list-structured responses, because the rewind policies are
 undefined without line boundaries (\S\ref{sec:testbed}). A natural objection is that the
-step at full retraction may be a property of bulleted lists rather than of interruption.
-This section addresses it with a prose stratum: 50 tasks answered as prose rather than as a
+step at full retraction may be a property of bulleted lists rather than of interruption as such.
+This section addresses it with a prose stratum of 50 tasks answered as prose instead of as a
 list, with the rewind unit redefined as a completed clause, so that \texttt{rewind-line}
 drops the trailing incomplete clause and \texttt{rewind-half} keeps the first
 $\lfloor n/2 \rfloor$ complete ones. All seven policies run with the same seed, the same
@@ -12,17 +12,17 @@ verifiers and the same gate; 45 of the 50 tasks pass uninterrupted on qwen2.5:7b
 llama3.1:8b, giving 2{,}835 and 2{,}646 interrupted rows. The two strata are reported side
 by side and never pooled, since the rewind policies do not denote the same operation in
 each. The answer the section reaches is that the effect is driven by the sensitivity of the
-constraints to the whole response rather than by format.
+constraints to the whole response, not by format.
 
 \subsection{Constraint mix versus format}
 \label{sec:control}
 
-The prose stratum differs from the main grid in two ways at once: the response format, and
+The prose stratum differs from the main grid in two ways at once, the response format and
 the constraint mix. It carries no item count, no casing and no language constraint, all
 three being excluded for reasons given in \S\ref{sec:proselimit}, so attributing any
 difference to format alone would repeat the confound we found in H4 (\S\ref{sec:inline}),
-where \texttt{continue-inline} differed from \texttt{continue-turn} in two respects rather
-than one.
+where \texttt{continue-inline} differed from \texttt{continue-turn} in two respects at
+once.
 
 The control holds constraint mix fixed and varies only format. We restrict the list stratum
 to tasks whose active constraints after the interruption are drawn only from the four axes
@@ -66,9 +66,9 @@ On llama the same restriction has little effect, moving $\Delta_{\mathrm{ceil}}$
 $+63.9$ to $+59.5$. The effect there is not a count-constraint artefact, and it survives on
 precisely the four constraint types the prose stratum uses.
 
-This strengthens rather than qualifies the task-mix dependence of \S\ref{sec:itemcount}: the
-two models differ in which constraints make a visible partial expensive, not in whether one
-does.
+This strengthens the task-mix dependence of \S\ref{sec:itemcount} instead of qualifying it.
+The two models differ in which constraints make a visible partial expensive, not in whether
+one does.
 
 \subsection{Prefix echo in prose and in lists}
 \label{sec:proseecho}
@@ -92,10 +92,10 @@ stored response and verified against an independently recorded word count, succe
 100\% of rows.
 
 \texttt{continue-turn} re-emits more of the prefix in prose than in lists
-(Figure~\ref{fig:echo}): 0.503 against 0.424 on qwen and 0.486 against 0.422 on llama, and
+(Figure~\ref{fig:echo}), 0.503 against 0.424 on qwen and 0.486 against 0.422 on llama, and
 on qwen over half of its prose continuations have an echo above 50\%. Both restart policies
-score exactly zero on both strata: they retain no prefix, so they cannot echo, which is the
-measure's internal check rather than a correction applied to it. The re-emission mechanism
+score exactly zero on both strata. They retain no prefix, so they cannot echo, which serves
+as the measure's internal check; no correction is applied. The re-emission mechanism
 of \S\ref{sec:mechanism} is therefore not specific to lists.
 
 An independent confirmation uses nothing but a word count. Measured against each task's own
@@ -108,7 +108,7 @@ re-emission is present in both formats.
 
 If the model re-emits just as much, the flat prose result on qwen must come from the
 constraints, not from the behaviour. Of the four prose constraint types, three are
-structurally blind to a doubled response: a required keyword is still present (twice), a
+structurally blind to a doubled response. A required keyword is still present (twice), a
 forbidden word is still absent, and the closing-phrase verifier reads the last non-empty
 line. Only the word limit can see it, and only when it binds (Table~\ref{tab:wordlimit}).
 
@@ -130,16 +130,16 @@ does.}
 \label{tab:wordlimit}
 \end{table*}
 
-On qwen prose the limit essentially never binds: the median response uses 56\% of its
+On qwen prose the limit essentially never binds; the median response uses 56\% of its
 allowance and 2.7\% exceed it. With the item count absent by construction and the other
 three types indifferent, the prose stratum contains no constraint that a doubled response
 can break. The model duplicates its output, and no constraint in the stratum detects it.
 
 This confirms the second half of the conditional claim of \S\ref{sec:itemcount}, in a
 stratum designed for a different purpose. It also explains the asymmetry in
-\S\ref{sec:control}: llama exceeds its word limit on 48.5\% of list rows, so for llama the
-limit is a whole-response constraint that binds, and restricting to the prose axes removes
-far less.
+\S\ref{sec:control}. On lists, llama exceeds its word limit on 48.5\% of rows, so for llama
+the limit is a whole-response constraint that binds, and restricting to the prose axes
+removes far less.
 
 \subsection{Policy results in the prose stratum}
 \label{sec:prosestratum}
@@ -180,45 +180,45 @@ the two models.}
 \paragraph{Ceiling compression on qwen.} This stratum can detect only a small penalty on
 qwen, and its result should not be read as an absence. Its ceiling is 96.3\% and every
 policy, including \texttt{continue-turn} at 90.1\%, passes more than 87\% of the time, so
-the stratum is close to saturated: a penalty of the size the list stratum shows on qwen could
-not appear here. The observed $+6.2$ [$+1.5$, $+10.6$] is therefore read as a small but
+the stratum is close to saturated, and a penalty of the size the list stratum shows on qwen
+could not appear here. The observed $+6.2$ [$+1.5$, $+10.6$] is therefore read as a small but
 nonzero penalty in a stratum with little room for a larger one, not as evidence that there is
 none. We do not restrict the analysis to a harder subset of prose tasks to recover headroom,
 since that choice would be made after seeing the outcome.
 
 Two results survive the compression, because they are not bounded by the ceiling. The
-$\Delta_{\mathrm{acc}}$ ordering is preserved: last-turn scoring still flatters
+$\Delta_{\mathrm{acc}}$ ordering is preserved, in that last-turn scoring still flatters
 \texttt{continue-turn} ($+5.7$) and still penalises \texttt{continue-inline} ($-22.2$), the
 largest negative value anywhere in the study. And prefix echo, which has no ceiling problem
-at all, separates the policies as the list stratum does: the three policies that keep most
+at all, separates the policies as the list stratum does. The three policies that keep most
 of the prefix and deliver the interruption as a new turn echo most, \texttt{continue-inline}
 and \texttt{rewind-half} echo least, and the restart pair not at all.
 
 \paragraph{The llama3.1:8b prose stratum.} The prose stratum for llama3.1:8b has headroom
-that qwen's lacks: \texttt{continue-turn} reaches 52.1\% [45.2, 58.7] against a 96.3\%
+that qwen's lacks. \texttt{continue-turn} reaches 52.1\% [45.2, 58.7] against a 96.3\%
 ceiling, and there the penalty for keeping a visible partial is
 $\Delta_{\mathrm{ceil}} = +44.2$, with $\Delta_{\mathrm{acc}} = +41.3$.
 
 The effect is present in prose at $+44.2$ points on one model and small on the other, and
-the two facts have one explanation. llama exceeds its word limit on 29.4\% of prose rows
-against qwen's 2.7\%; it is the only constraint in this stratum that a doubled response can
-break, and it binds for one model and not the other. Prefix echo is nearly identical across
+the two facts have one explanation. In prose, llama exceeds its word limit on 29.4\% of rows
+against qwen's 2.7\%; the word limit is the only constraint in this stratum that a doubled
+response can break, and it binds for one model only. Prefix echo is nearly identical across
 the two, 0.486 and 0.503 for \texttt{continue-turn}, so the models re-emit alike and differ
 only in whether anything is measuring the result.
 
-This is the section's central claim, observable on the model with headroom: the effect is
-driven by the sensitivity of the constraints to the whole response, not by format.
+This is the section's central claim, and it is observable on the model with headroom. The
+effect is driven by the sensitivity of the constraints to the whole response, not by format.
 
 \paragraph{H4 in prose.} The splice effect replicates in prose on llama at a third of its
 list-stratum size, $+9.5$ [$+3.7$, $+15.9$] against $+31.7$, and the qwen prose stratum
 cannot resolve it ($-2.5$ [$-7.2$, $+2.0$], under the compression described above). Two
-things shrink it on llama. First, the splice suppresses re-emission less in prose:
-\texttt{continue-inline}'s prefix echo is 0.263 in prose against 0.108 on lists, so it
-removes about half of \texttt{continue-turn}'s echo rather than about three quarters.
+things shrink it on llama. First, the splice suppresses re-emission less in prose. The prefix echo of
+\texttt{continue-inline} is 0.263 in prose against 0.108 on lists, so it removes about half
+of \texttt{continue-turn}'s echo where on lists it removes about three quarters.
 Second, fewer prose constraints can see what remains, for the reason given above.
 Consistent with the first, the instruction not to repeat removes a much larger share of the
-echo that the splice removes in prose than on lists: 53\% on qwen2.5:7b and 87\% on llama3.1:8b in prose,
-against 15\% and 24\% respectively on lists. In prose the turn boundary is a weaker driver of
+echo that the splice removes in prose than on lists, 53\% on qwen2.5:7b and 87\% on
+llama3.1:8b in prose against 15\% and 24\% respectively on lists. In prose the turn boundary is a weaker driver of
 re-emission than it is in lists, and prompting can do part of the work that only the splice
 does on lists.
 
@@ -226,13 +226,13 @@ does on lists.
 \label{sec:proselimit}
 
 The prose stratum carries four of the seven constraint types. Casing is excluded for a
-measurement reason: when instructed to capitalise every word, the model stops emitting
+measurement reason. When instructed to capitalise every word, the model stops emitting
 terminal punctuation altogether, which leaves a clause-unit rewind with no boundary to use.
 The language constraint is excluded in consequence, since without casing a language task
 cannot reach three compatible constraints. Both exclusions are quantified in
 Appendix~\ref{sec:appendix-prose}.
 
-The consequential gap is the third: there is no prose analogue of the item count, so this
+The consequential gap is the third. There is no prose analogue of the item count, so this
 stratum probes only the regime in which no constraint counts the whole response, never the
 severely penalised one. The natural analogue, ``exactly $N$ sentences'', verified by the same
 terminal-punctuation rule the prompts already enforce, would test whether that regime exists

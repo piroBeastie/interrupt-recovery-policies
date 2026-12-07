@@ -1,1 +1,21 @@
-When a user adds or changes a requirement while a language model is still generating its answer, the system must decide what to do with the text already on screen: keep it and continue, discard part of it, or discard all of it and start over. Every streaming system makes this choice, and we are not aware of any comparison of the alternatives. We compare seven recovery policies on three open-weight models, 64,900 generations in total, on tasks whose constraints are checked by code rather than by a judge model. Each response is scored two ways: on the newly generated text alone, and on everything the user received. The choice between the two determines what an evaluation is able to detect. After an interruption the models studied typically restate the answer from the beginning, so the delivered response contains more items than were requested. On qwen2.5:7b the policy that keeps the partial answer scores 86.2% on its last turn and 32.6% on what the user received, and on llama3.1:8b last-turn scoring makes it statistically indistinguishable from the best policy. Discarding part of the answer recovers little of the lost correctness while still withdrawing visible text; only discarding all of it reaches the highest pass rate observed. One inexpensive change helps: delivering the interruption inside the open assistant turn rather than as a new turn gains 19.4 and 31.7 points at no retraction cost. Keeping a visible partial is costly when a constraint counts or measures the whole response, and much less so otherwise.
+TITLE (paste into the Title field)
+Rewind, Restart, or Continue? Recovery Policies for Mid-Generation Interruption, Measured with Verifiable Constraints
+
+AUTHOR
+Nanakjot Singh Chahal (Birla Institute of Technology and Science, Pilani; Work Integrated Learning Programmes)
+
+ABSTRACT (paste into the Abstract field; 1534 characters, arXiv limit is 1,920)
+When a user adds or changes a requirement while a language model is still generating its answer, the system must decide what to do with the text already on screen: keep it and continue, discard part of it, or discard all of it and start over. Every streaming system makes this choice, and we are not aware of any comparison of the alternatives. We compare seven recovery policies on three open-weight models, 64,900 generations in total, on tasks whose constraints are checked by code rather than by a judge model. Each response is scored two ways: on the newly generated text alone, and on everything the user received. The choice between the two determines what an evaluation is able to detect. After an interruption the models studied typically restate the answer from the beginning, so the delivered response contains more items than were requested. On qwen2.5:7b the policy that keeps the partial answer scores 86.2% on its last turn and 32.6% on what the user received, and on llama3.1:8b last-turn scoring makes it statistically indistinguishable from the best policy. Discarding part of the answer recovers little of the lost correctness while still withdrawing visible text; only discarding all of it reaches the highest pass rate observed. One inexpensive change helps. Delivering the interruption inside the open assistant turn instead of as a new turn gains 19.4 and 31.7 points at no retraction cost. Keeping a visible partial is costly when a constraint counts or measures the whole response, and much less so otherwise.
+
+COMMENTS (paste into the Comments field)
+24 pages, 4 figures, 14 tables. Code, task definitions and all results files: https://github.com/piroBeastie/interrupt-recovery-policies
+
+CATEGORIES
+Primary: cs.CL (Computation and Language)
+Cross-list: cs.AI (Artificial Intelligence)
+
+LICENSE
+CC BY 4.0
+
+FILE TO UPLOAD
+arxiv_submission_FINAL.zip (TeX source; arXiv compiles it with pdflatex; main.bbl is included so BibTeX is not needed)

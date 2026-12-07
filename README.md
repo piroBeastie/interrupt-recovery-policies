@@ -9,16 +9,18 @@ stated. This repository measures seven such policies on 64,900 generations acros
 open-weight models, scored with rule-checkable constraints.
 
 The headline is about measurement rather than ranking: **scoring the model's newest turn
-instead of the text the user actually received hides a 54–64 point deficit**, and on
+instead of the text the user actually received hides a 54 to 65 point deficit**, and on
 llama3.1:8b it makes the naive policy, which keeps the partial answer and continues in a
 new turn, statistically indistinguishable from the best one.
 
 Paper: `paper/main.pdf` (built from `paper/main.tex`).
 
-**The arXiv preprint corresponds to tag `v1.1`.** `v1.0` is the first public release and is
-left where it is; it differs only in the appendix, where two tables were typeset rather than
-dumped as monospace and four pre-audit sentences were corrected. The raw generations are
-attached to the `v1.0` release and are unchanged by either tag.
+**The arXiv preprint corresponds to tag `v1.2`** (paper text v3.2: a prose revision of the
+October text with two references added; no number, table, figure or claim changed, and
+`check_paper_numbers` passes on it). `v1.1` is the October text with the audited appendix;
+`v1.0` is the first public release. The raw generations are attached to the `v1.0` release
+and are unchanged by every later tag. `dist/arxiv/` is byte-identical to the source bundle
+submitted to arXiv.
 
 ---
 
@@ -109,6 +111,19 @@ the wrong one will disagree with the paper, so the breakdown is exact:
 The authoritative list is `MODELS` and `PROSE_MODELS` at the top of `interrupt/canonical.py`:
 those are the only files the analysis opens. If a figure you compute disagrees with the paper,
 check that list first.
+
+## Citation
+
+```bibtex
+@article{chahal2026rewind,
+  title   = {Rewind, Restart, or Continue? Recovery Policies for Mid-Generation
+             Interruption, Measured with Verifiable Constraints},
+  author  = {Chahal, Nanakjot Singh},
+  year    = {2026},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX}
+}
+```
+Replace `XXXX.XXXXX` with the identifier once the listing is announced.
 
 ## Licence
 

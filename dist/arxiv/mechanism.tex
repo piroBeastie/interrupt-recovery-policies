@@ -42,12 +42,12 @@ Bands are contiguous and exhaustive; the three sum to all 15{,}750 interrupted r
 (Figure~\ref{fig:step}). The partial band sits fifty points below the full band, and only
 full retraction changes the outcome. Whether the partial band is slightly below or slightly
 above the no-retraction band depends on whether \texttt{continue-inline} is counted in the
-latter: with it, the no-retraction band passes 39.8\% against 34.7\% for the partial band on
+latter. With it, the no-retraction band passes 39.8\% against 34.7\% for the partial band on
 qwen and 25.0\% against 23.0\% on llama; without it, 33.8\% against 34.7\% on qwen and
 14.5\% against 23.0\% on llama. The step at full retraction is unaffected by that choice,
-at 89.9\% on qwen and 74.8\% on llama. The supportable statement is therefore that partial
-retraction does not approach the ceiling, not that it is strictly worse than no retraction:
-a system that rewinds some of its output incurs a user-visible cost while recovering little
+at 89.9\% on qwen and 74.8\% on llama. The data therefore show that partial retraction does not approach the ceiling; they do not
+show that it is strictly worse than no retraction.
+A system that rewinds some of its output incurs a user-visible cost while recovering little
 of the lost correctness. Policy-level rates blur this, because a rewind policy's rows fall
 into different bands at different cut points (\S\ref{sec:realized}); the band view is the
 one that holds retraction fixed. The same shape holds on the small-model baseline
@@ -67,7 +67,7 @@ restart family, which also re-asks from scratch, so the step could be an artefac
 construction. Among rows retracting at least 95\%, the rewind family scores 88.7\% and the
 restart family 90.2\% on qwen; on llama the figures are 69.3\% and 76.2\%, a wider gap on 807
 rewind rows. A rewind policy that happens to discard everything performs close to an
-explicit restart: what matters most is how much is retracted, not how the request is
+explicit restart, so what matters most is how much is retracted, not how the request is
 rebuilt.
 
 \subsection{Surviving prefix and turn boundary}
@@ -99,7 +99,7 @@ duplication is over the 1{,}302 rows per policy that carry an item count
 
 With the surviving text identical across the three, duplication nonetheless ranges from
 91.2\% to 46.6\% and pass rate moves with it; what differs is whether the interruption
-crosses a turn boundary. On llama the same contrast holds: 96.4\% against 41.7\%.
+crosses a turn boundary. On llama the same contrast holds, 96.4\% against 41.7\%.
 
 The mechanism is therefore two-factor. A surviving prefix followed by a turn boundary makes
 the model restate the answer from the beginning; this is the common case and the expensive
@@ -110,7 +110,7 @@ Instructing the model not to repeat itself (\texttt{continue-instructed}) is a f
 intervention than removing the turn boundary. On qwen it cuts duplication by 9.1 points
 (91.2\% to 82.1\%) against the splice change's 44.5 points (91.2\% to 46.6\%), which is 20\%
 of the effect. On llama it cuts 1.0 point against 54.7, or 2\%. The boundary effect appears
-to be structural rather than a failure to follow an instruction.
+to be structural; it does not look like a failure to follow an instruction.
 
 This unifies two results the pre-registration treated separately. Anything that leaves a
 prefix across a turn boundary produces duplicates, which is why last-turn scoring flatters
@@ -125,19 +125,19 @@ Two cautions apply to measuring duplication, because the obvious measure is part
 
 Duplication, as reported in Tables~\ref{tab:bands} and \ref{tab:twofactor}, is the share of
 count-constrained responses that contain more list items than the item-count constraint
-requests. Responses on tasks carrying no item count are excluded from the denominator rather
-than counted as non-duplicates, so every duplication figure in this paper is conditional on
-a count being in force: the 91.2\% reported for \texttt{continue-turn} on qwen2.5:7b is
+requests. Responses on tasks carrying no item count are excluded from the denominator and are not
+counted as non-duplicates, so every duplication figure in this paper is conditional on a
+count being in force; the 91.2\% reported for \texttt{continue-turn} on qwen2.5:7b is
 computed over 1{,}302 of its 2{,}250 rows. In the prose stratum, where no task carries an
 item count, the measure is undefined; re-emission there is measured by prefix echo
 (\S\ref{sec:proseecho}). On count-constrained tasks the list measure is mechanically close
-to violating the item-count constraint: a doubled response fails by arithmetic. We therefore
+to violating the item-count constraint, since a doubled response fails by arithmetic. We therefore
 also measure duplication as the fraction of list items repeating an earlier item verbatim,
 which is independent of every constraint.
 
 Under that measure the overall effect is strong (OR $0.05$ [$0.02$, $0.12$] on qwen,
-$0.03$ [$0.01$, $0.09$] on llama), but this is expected rather than evidential: 173 of our
-300 tasks carry a count, and on those a verbatim repeat still changes the count. The
+$0.03$ [$0.01$, $0.09$] on llama), but this is expected rather than evidential, because 173 of our
+300 tasks carry a count and on those a verbatim repeat still changes the count. The
 evidential test is the no-count subset, and there the models disagree
 (Table~\ref{tab:nocount}).
 
@@ -158,7 +158,7 @@ models disagree about which factor dominates.}
 \end{table*}
 
 On qwen, retraction carries the effect and verbatim repetition is inert once no constraint
-is counting. On llama the reverse holds: repetition remains strongly predictive while
+is counting. On llama the reverse holds, with repetition strongly predictive while
 retraction is not significant. The two models agree that both factors matter overall and
 disagree about which dominates when nothing counts. We report the disagreement as found.
 
@@ -203,11 +203,11 @@ a reader would see three. If failures were concentrated in that gap, the main re
 be partly an artefact of formatting.
 
 Counting every non-empty line as an item, the most permissive reading and hence an upper
-bound, 2.4\% of failures would become passes (160 of 6{,}673). The share is uneven: 0.1\%
+bound, 2.4\% of failures would become passes (160 of 6{,}673). The share is uneven, 0.1\%
 for \texttt{continue-turn} against 24.4\% for \texttt{restart-merged}, whose failures are
 few and disproportionately formatting. Relaxing markers would therefore raise the ceiling
 from 90.0\% to 92.4\% while \texttt{continue-turn} moves only to 32.7\%, widening
-$\Delta_{\mathrm{ceil}}$ from 57.4 to 59.7. On llama3.1:8b the relaxation changes nothing:
+$\Delta_{\mathrm{ceil}}$ from 57.4 to 59.7. On llama3.1:8b the relaxation changes nothing, since
 0.2\% of failures are marker-only and $\Delta_{\mathrm{ceil}}$ stays at 63.9. The artefact
 runs against the finding on one model and is inert on the other, so the reported figures are
 conservative under this relaxation.

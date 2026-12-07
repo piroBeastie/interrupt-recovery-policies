@@ -1268,3 +1268,26 @@ is not `langdetect`. Language is ~10% of constraints.
 - (c) Drop the language axis.
 the AI assistant's recommendation: (a), with the hand-verification round in Phase 4 used to
 confirm it. If human agreement on language-constrained items is below 90%, switch to (b).
+
+## 2026-12-07 — Paper v3.2, tag v1.2, arXiv submission
+
+- On 2026-11-25 and 2026-11-26 the paper text was revised for prose only. The introduction
+  and conclusion were rewritten and sentence-level edits were made in every other section.
+  No number, table, figure, label or claim changed: a number-multiset comparison against the
+  2026-10-04 sources is identical in every file, `check_paper_numbers` and
+  `check_paper_structure` pass on the new text, and the full test suite passes.
+- Two references were added after a novelty check on 2026-11-25. Jeon et al.
+  (arXiv:2610.13672) compare inline against new-turn injection of a corrective instruction
+  for reasoning self-correction and find the opposite ordering to our H4 on a different
+  objective; the two results are reconciled in §2 and §5.7. Zhuang et al. (arXiv:2608.14380)
+  use "rewind" for rolling back agent execution state; §2 now distinguishes that sense from
+  ours. "When Patients Cut In" (Ellis et al.) was already cited.
+- `interrupt/appendix.py` now carries the six sentence edits made to the generated appendix,
+  so `python -m interrupt.appendix` reproduces the published appendix word for word.
+- The working-notes header was removed from `paper/references.bib`, because
+  `arxiv_bundle.py` copies that file verbatim and the notes had reached the October bundle.
+- `dist/arxiv/` is byte-identical to the 19-file source bundle submitted to arXiv
+  (primary cs.CL, cross-list cs.AI, licence CC BY 4.0) in December 2026. Tag `v1.2` marks
+  this state. The arXiv identifier is to be recorded in README once the listing is announced.
+- Unchanged: the "Use of AI tools" statement, the hand-labelling record, the canonical
+  outputs, and the release assets.

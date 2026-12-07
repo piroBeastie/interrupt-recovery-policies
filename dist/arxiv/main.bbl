@@ -1,4 +1,4 @@
-\begin{thebibliography}{12}
+\begin{thebibliography}{14}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{Casanova et~al.(2026)Casanova, Kim, Graterol~Fuenmayor, Hussain,
@@ -26,6 +26,12 @@ Zachary Ellis, Spencer Hazel, Adam Brandt, Yajie~Vera He, Ernest Lim, and Jared
 \newblock When patients cut in: Extending clinical conversational {AI} safety
   to interruptions.
 \newblock \emph{arXiv preprint arXiv:2608.29241}.
+
+\bibitem[{Jeon et~al.(2026)Jeon, Cho, Kim, and Sung}]{inject_turn}
+Jiwon Jeon, Myungsik Cho, Jeonghye Kim, and Youngchul Sung. 2026.
+\newblock Inject a turn, not a token: Learning where to redirect {LLM}
+  reasoning for self-correction.
+\newblock \emph{arXiv preprint arXiv:2610.13672}.
 
 \bibitem[{Likhomanenko et~al.(2025)Likhomanenko, Bai, Gu, Aldeneh, Dutta,
   Carlson, Tran, Zhang, Zhang, Zheng, and Jaitly}]{chipchat}
@@ -85,6 +91,13 @@ Jeffrey Zhou, Tianjian Lu, Swaroop Mishra, Siddhartha Brahma, Sujoy Basu,
   Yi~Luan, Denny Zhou, and Le~Hou. 2023.
 \newblock Instruction-following evaluation for large language models.
 \newblock \emph{arXiv preprint arXiv:2311.07911}.
+
+\bibitem[{Zhuang et~al.(2026)Zhuang, Chen, Duan, Zheng, Li, and
+  Zhang}]{agentrewind}
+Yu~Zhuang, Kefei Chen, Yitong Duan, Shuxin Zheng, Jian Li, and Xu-Yao Zhang.
+  2026.
+\newblock {AgentRewind}: Recoverable execution for long-horizon {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2608.14380}.
 
 \bibitem[{Zou et~al.(2026)Zou, Miao, Huang, Chen, Zhou, Zhang, Wu, Fang, Gu,
   Zhang, Zheng, Wang, Nian, Li, Fan, He, Zhang, Liu, and Yu}]{interruptbench}

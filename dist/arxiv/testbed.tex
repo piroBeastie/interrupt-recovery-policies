@@ -9,8 +9,8 @@ revised, or retracted mid-response.
 \subsection{Tasks}
 
 Each task pairs a short generative request with three constraints. We generate 300 tasks
-deterministically from a single integer seed: six domains (travel, study, food, career, home,
-fitness), ten topics per domain, and five constraint combinations per topic. The generator is
+deterministically from a single integer seed, covering six domains (travel, study, food,
+career, home, fitness), ten topics per domain, and five constraint combinations per topic. The generator is
 reproducible, in that regenerating from the seed yields the task file byte for byte, and the
 released \texttt{tasks.jsonl} is the exact input to every run reported here.
 
@@ -21,8 +21,8 @@ constraints on the same axis, so no task is self-contradictory by construction. 
 additionally held apart from the lexical axes, since requiring an English keyword inside a
 Spanish answer is not a meaningful instruction.
 
-\paragraph{List format.} Every prompt asks for a bulleted list. This requirement is imposed
-by the design rather than chosen freely. The rewind policies of \S\ref{sec:policies} are
+\paragraph{List format.} Every prompt asks for a bulleted list. This requirement is forced on
+us by the design; it was not a free choice. The rewind policies of \S\ref{sec:policies} are
 undefined without line boundaries, and in an earlier iteration without this requirement
 \texttt{rewind-line} kept nothing at all on 40\% of prose responses, silently degenerating
 into an unmerged restart. Fixing the format makes the rewind family well defined at the cost
@@ -30,7 +30,7 @@ of narrowing the response space; the Limitations section states the consequence.
 
 \paragraph{Word limits carry headroom.} A task requiring ``exactly 3 items'' and ``at most
 36 words'' would become unsatisfiable the instant a revision asked for 5 items, and the
-resulting failure would measure task design rather than recovery. Limits are therefore
+resulting failure would be measuring task design, not recovery. Limits are therefore
 computed as $(n+2) \times 12$ words, covering the largest count any revision can produce.
 
 \subsection{Interruptions}
@@ -43,9 +43,9 @@ utterance (``Wait, actually: give exactly 5 items\ldots'').
 
 \paragraph{The interruption point.} We generate the uninterrupted response once per task,
 then cut it at 25\%, 50\% and 75\% of its length. The prefix up to the cut is the text the
-user is deemed to have already seen. Cutting is by whitespace word rather than by model
-token: the serving stack (Ollama, \S\ref{sec:models}) exposes no tokeniser endpoint, and
-bundling a second tokeniser risks disagreement with the served weights. The approximation is
+user is deemed to have already seen. Cuts are made at whitespace words because the serving stack (Ollama, \S\ref{sec:models})
+exposes no tokeniser endpoint, and bundling a second tokeniser would risk disagreement with
+the served weights. The approximation is
 deterministic and differs from true tokens by a small constant factor.
 
 \subsection{Scoring}
@@ -53,7 +53,7 @@ deterministic and differs from true tokens by a small constant factor.
 
 \paragraph{Effective response and last turn.} After an interruption there are two candidate
 objects to score, and the distinction is the paper's central methodological point
-(\S\ref{sec:accounting}). The effective response is everything the user received: the
+(\S\ref{sec:accounting}). The effective response is everything the user received, that is, the
 surviving prefix concatenated with whatever the model generated next. The last turn is only
 the newly generated text. Every row is scored both ways.
 
@@ -68,7 +68,7 @@ model went on honouring the dropped rule anyway is recorded separately as inform
 a failure.
 
 \paragraph{No model judge.} Every constraint is checked by code. This is not only a matter
-of cost: a judge model evaluating an interrupted response would be subject to the same
+of cost. A judge model evaluating an interrupted response would be subject to the same
 confusion the study is about, and would be least reliable exactly where the phenomenon is
 strongest.
 
@@ -102,15 +102,15 @@ identified and corrected.
 \label{sec:instrument}
 
 Four properties of the harness were measured rather than assumed, because each would have
-corrupted results silently.
+corrupted results silently had it failed.
 
 \paragraph{Assistant-turn continuation.} The continue and rewind policies pass the surviving
-prefix as an assistant turn. We verified that the server continues such a turn rather than
-closing it and starting fresh.
+prefix as an assistant turn. We verified that the server does continue such a turn, and does not
+close it and start fresh.
 
 \paragraph{Prompt reconstruction.} Prompt cost is obtained by tokenising the reconstructed
-prompt against the vocabulary of the served model file (GGUF format), rather than by reading
-the server's own \texttt{prompt\_eval\_count}, which nets out whatever its prefix cache
+prompt against the vocabulary of the served model file (GGUF format). We do not read the
+server's own \texttt{prompt\_eval\_count}, which nets out whatever its prefix cache
 happened to hold and so varies with what ran before. An initial hand reconstruction of the
 chat template was 21 tokens short on every qwen row, a constant offset traced to a default
 system prompt injected from the model file. With it included the reconstruction matches the
@@ -121,7 +121,7 @@ hand-built prompt, which must reproduce the chat API's own rendering exactly up 
 point, or the policy differs from \texttt{continue-turn} in more than splice position. We
 check this by tokenising both prompts for the same task and asserting that the first
 differing token is at the splice. Two versions of the raw template failed this check before
-the reported runs, one per model family: the qwen template omitted the default system prompt,
+the reported runs, one per model family. The qwen template omitted the default system prompt,
 and the llama template omitted the beginning-of-text token that the chat API prepends. The
 second was exposed by the KV-reuse cost accounting, which showed zero shared prefix on llama
 alone. Both templates were corrected and the affected passes re-run; the confounded runs are
@@ -140,10 +140,10 @@ effective responses stratified over policy and failure label, hid the policy and
 rule-based verdict, and had them labelled against a rubric stating exactly what each verifier
 checks. Agreement was 49/50 (98.0\%); post-stratified to population cell frequencies, 99.7\%.
 
-The single disagreement was a verifier defect rather than a labelling error. Correct German
+The single disagreement was a verifier defect, not a labelling error. Correct German
 output was scored as not German because the German function word \emph{an} is also the
-English indefinite article: the two languages tied on stopword ratio and the tie was broken
-alphabetically. The word lists were expanded and exact ties now return no verdict; three
+English indefinite article, so the two languages tied on stopword ratio and the tie was
+broken alphabetically. The word lists were expanded and exact ties now return no verdict; three
 regression tests cover the case. Rescoring the stored text under the corrected verifier moved
 verdicts on 0.18\% to 1.27\% of rows and no reported figure by more than 0.5 points.
 
@@ -151,6 +151,6 @@ We report the pre-fix figure of 49/50. Under the corrected verifier the disagree
 and agreement is 50/50, but quoting that would be circular, since it scores agreement against
 the verifier the disagreement itself produced.
 
-What this validation establishes is narrower than it may appear: the verifiers implement the
-constraint semantics as specified. It is not a measure of agreement with an unguided human
+What this validation establishes is narrower than it may appear. It shows that the verifiers
+implement the constraint semantics as specified. It is not a measure of agreement with an unguided human
 reading, and the gap between the two is reported separately (\S\ref{sec:marker}).

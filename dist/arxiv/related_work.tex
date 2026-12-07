@@ -13,17 +13,17 @@ The clearest prior statements of the phenomenon are diagnostic. \citet{echochain
 three failure modes when new information arrives mid-response (contextual inertia,
 interruption amnesia and objective displacement), and report that a paired half-duplex
 control reduces total failures by 40.2\% relative to interrupted runs, with no real-time
-voice system exceeding a 50\% pass rate. We adopt their vocabulary directly: our per-response
-labels (\S\ref{sec:metrics}) are inertia, displacement and both, because those categories
-proved adequate for our data.
+voice system exceeding a 50\% pass rate. We adopt their vocabulary directly, so our per-response
+labels (\S\ref{sec:metrics}) are inertia, displacement and both; those categories proved
+adequate for our data.
 
 \citet{lrm_interruptible} ask whether large reasoning models can be interrupted at all, and
 report performance dropping by up to 60\% when updates are introduced late in the reasoning
 process. This is the closest precedent for the cut-point effect reported in
 \S\ref{sec:cutpoint}, where later interruption is independently associated with lower pass
 rates (odds ratio $0.61$ [$0.52$, $0.71$], $p<10^{-4}$; \S\ref{sec:mechanism}). Their
-contribution is diagnostic: it establishes that late interruption is harmful without
-prescribing what a system should do about it.
+contribution is diagnostic. It establishes that late interruption is harmful, and it does not
+prescribe what a system should do about it.
 
 \citet{ihbench} evaluate post-interruption recovery in voice agents on two axes, task
 fulfilment and recovery quality, across six interruption types and ten enterprise domains.
@@ -43,11 +43,11 @@ asks what the system should do with the tokens already emitted.
 \citet{interruptbench} contribute an addition, revision and retraction taxonomy for web
 agents, instantiated as InterruptBench over WebArena-Lite. We adopt it unchanged. It is
 exhaustive over single-constraint edits, since an interruption either adds a requirement,
-changes one, or removes one, and reusing it keeps our results commensurable rather than
-introducing a competing scheme.
+changes one, or removes one, and reusing it keeps our results commensurable with theirs;
+we saw no need for a competing scheme.
 
 That taxonomy describes the stimulus. \citet{continue_adapt_yield} supply the missing half
-from the human side: a corpus taxonomy of what an interrupted speaker does, namely continue
+from the human side, a corpus taxonomy of what an interrupted speaker does: continue
 unchanged, adapt within the turn, or yield. Built from 300 human-confirmed cues in unscripted
 conversation, it reports that human speakers adapt in 68.2\% of collaborative exchanges
 against 34.8\% for a full-duplex model, measured on 66 collaborative pairs.
@@ -70,12 +70,12 @@ is the closest prior work to any of our policies. Their evaluation targets laten
 sub-second response on consumer hardware, and we found no evaluation of the effect of this
 choice on response correctness, which is the comparison we perform here.
 \citet{voicechat_tts} likewise support mid-utterance interruption without resetting the KV
-cache, again as a capability rather than a measured recovery strategy.
+cache, again as a capability; the recovery strategy itself is not measured.
 
 \citet{activation_steering} address state inertia in full-duplex spoken language models by
 steering activations, lifting correctness on PersonaPlex from 28\% to 45\% without
-fine-tuning. That intervention is upstream of our question: it improves whether the model
-registers the interruption, while we assume registration has occurred and ask what follows.
+fine-tuning. That intervention sits upstream of our question. It improves whether the model registers
+the interruption at all, while we assume registration has occurred and ask what follows.
 The two are complementary, and a deployed system would plausibly require both.
 
 Nearest to our own result, \citet{patients_cut_in} evaluate interruption recovery for
@@ -83,16 +83,31 @@ clinical conversational agents and find that a brief apology marker, ``sorry to 
 moves recovery by up to 67 points, in opposite directions for different models. Their marker
 ablation reports the target-question interrupt-fail rate moving from 66.7\% to 0\% on one
 model and from 60.0\% to 76.7\% on another, for the same intervention. That is a precedent for
-the finding we report in \S\ref{sec:inline}: the surface form in which an interruption is
-presented to the model changes recovery substantially and unpredictably. Where they vary a
+the finding we report in \S\ref{sec:inline}, namely that the surface form in which an
+interruption is presented to the model changes recovery substantially and unpredictably. Where they vary a
 politeness prefix within a turn-based format, we vary whether the interruption crosses a turn
 boundary at all, and find a substantial effect ($+19.4$ points [$+16.2$, $+22.6$] on
 qwen2.5:7b, with llama3.1:8b in the same direction; see \S\ref{sec:inline}) that is
 consistent in sign, whereas theirs is not.
 
-Across these systems, each paper proposes a single mechanism and none compares two under a
-common correctness measure; our contribution is the comparison rather than a further
-mechanism.
+The turn boundary itself has been varied once before, for a different purpose.
+\citet{inject_turn} intervene in a model's own failed reasoning by keeping a prefix of the
+rollout and adding a corrective instruction, and they compare delivering that instruction
+inline, inside the open assistant turn, with delivering it as a new user turn. For redirecting
+reasoning they find the opposite ordering to ours: inline injections rarely redirect the
+model, while the same instruction as a new turn does. The two results measure different
+things. Theirs asks whether the continuation changes course; ours asks whether the text the
+user received is still correct, and the restating that a new turn provokes is what makes a
+continuation fail under effective-response scoring. Our own error profile
+(\S\ref{sec:inline}) shows the same trade-off from the other side, since the splice preserves
+the original request better and registers the change worse. Read together, the two results
+say that a turn boundary makes the model more responsive to the injected text and more
+likely to restate what preceded it, and which of those matters depends on what is scored.
+
+Across these systems, each paper proposes a single recovery mechanism and none compares two
+under a common correctness measure; \citet{inject_turn} compare two delivery formats, but for
+self-correction, not for recovery from a user's interruption. Our contribution is the
+comparison, not a further mechanism.
 
 \subsection{Partial versus full repair in program repair}
 
@@ -104,23 +119,30 @@ strongly model- and benchmark-dependent, ranging from $+44.3$ points to $-15.0$.
 The anchoring hypothesis corresponds to our proposed mechanism viewed from the opposite
 direction, and the contrast is instructive. In code, a completed artefact anchors the model
 to the wrong solution, so keeping less of it helps. In constrained natural-language
-generation we find the same anchoring force with the opposite consequence: a kept prefix
+generation we find the same anchoring force with the opposite consequence. A kept prefix
 anchors the model to re-emit it (\S\ref{sec:mechanism}), and the resulting duplication breaks
 the constraints the answer is judged against. Partial retention carries a cost in our setting
-that partial code repair does not, which is why the conclusion is reversed.
+that partial code repair does not, and so the conclusion is reversed.
+
+The word rewind also appears in work on long-horizon agents. \citet{agentrewind} use it for
+rolling an agent's context and workspace back to an earlier decision point after a failure
+the system has detected, and continuing with a summary of the failed attempt. That is a
+rollback of internal state. Our rewind policies withdraw text that a person has already
+seen, in response to a request that the person changed, and the question we ask is what that
+withdrawal costs.
 
 \subsection{Verifiable constraints as a measurement instrument}
 
 \citet{ifeval} and \citet{ifbench} established rule-checkable constraints, such as exact item
 counts, required keywords, casing and length limits, as a way to evaluate instruction
 following without a model-based judge. We inherit that instrument for the reason it was
-introduced, and our setting sharpens the reason: a judge model evaluating an interrupted
-response would itself be subject to the confusion under study.
+introduced, and our setting sharpens the reason, since a judge model evaluating an
+interrupted response would itself be subject to the confusion under study.
 
 Both are single-turn. A constraint is issued once and checked once. Interruption breaks that
 structure, with consequences that are not immediately apparent. Once a constraint can be
 added, revised, or retracted mid-response, which text it is checked against becomes a free
-parameter: the text the user received, or the text the model last produced. Extending
+parameter, either the text the user received or the text the model last produced. Extending
 verifiable-constraint evaluation across an interruption is what forces the accounting
 question of \S\ref{sec:accounting} to the surface.
 
@@ -131,12 +153,13 @@ Prior work establishes that interruption causes characteristic failures
 \citep{interruptbench} and of human in-turn adaptation \citep{continue_adapt_yield}, proposes
 individual recovery mechanisms evaluated on latency or perception
 \citep{chipchat, voicechat_tts, activation_steering}, shows that surface form affects recovery
-unpredictably \citep{patients_cut_in}, shows that partial repair can beat full regeneration in
-code \citep{eager}, and provides a judge-free instrument for instruction following
-\citep{ifeval, ifbench}.
+unpredictably \citep{patients_cut_in}, shows that whether an injected instruction crosses a
+turn boundary changes how a model continues \citep{inject_turn}, shows that partial repair
+can beat full regeneration in code \citep{eager}, and provides a judge-free instrument for
+instruction following \citep{ifeval, ifbench}.
 
 Two things are absent. First, there is no comparison of recovery policies under a common
-correctness measure: the choice every streaming system makes has not been measured against
+correctness measure; the choice every streaming system makes has not been measured against
 its alternatives. Second, there is no treatment of the accounting question. When a response
 is interrupted, the text the user received and the text the model last produced are different
 objects. Text-agent benchmarks score the model's latest output; \citet{ihbench} is the

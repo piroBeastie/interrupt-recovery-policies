@@ -15,7 +15,7 @@ then withdrawn.
 
 \paragraph{\texttt{continue-turn}.} Sends $\langle q,\ p \text{ as assistant},\ u \text{ as
 user} \rangle$ and keeps the whole prefix. Retraction cost is zero. This is the simplest
-choice and, as far as we can determine, the most common one: the interruption becomes a new
+choice and, as far as we can determine, the most common one. The interruption becomes a new
 conversational turn and the already-shown text is left on screen. We refer to it as the naive
 policy.
 
@@ -38,13 +38,13 @@ to the splice point.
 typically incomplete, and continues from the last clean line break.
 
 \paragraph{\texttt{rewind-half}.} Keeps the first $\lfloor n/2 \rfloor$ of the $n$ completed
-list items. Halving completed items rather than characters or words guarantees that the
-survivor ends at a clean boundary; an earlier definition that halved by word count left a
-mid-item fragment on essentially every response, confounding rewind depth with fragment
+list items. Halving completed items, not characters or words, guarantees that the
+survivor ends at a clean boundary. An earlier definition that halved by word count left a
+mid-item fragment on almost every response, which confounded rewind depth with fragment
 damage.
 
 \paragraph{\texttt{restart-merged}.} Discards the prefix entirely and re-asks with the full
-post-interruption constraint set: the original topic plus every rule now in force.
+post-interruption constraint set, the original topic plus every rule now in force.
 Retraction cost is the whole prefix.
 
 \paragraph{\texttt{restart-with-trace}.} Also discards the prefix, but shows it to the model
@@ -57,7 +57,7 @@ Both are stated because they bias the comparison in a known direction, in favour
 continue family, so the results below are conservative with respect to that family.
 
 First, where a surviving prefix does not end at a line break, a newline is inserted before
-the continuation rather than concatenating mid-word. Direct concatenation would produce
+the continuation instead of concatenating mid-word. Direct concatenation would produce
 garbled output (``\texttt{- Tow}'' joined to ``\texttt{- Towel}'') that the verifiers would
 score as a malformed list. The insertion spares the continue and rewind policies a join
 artefact they would otherwise suffer.
@@ -69,7 +69,7 @@ the most obvious intervention before we conclude that the problem is structural.
 
 The splice format of \texttt{continue-inline} was not fixed in advance. Our first attempt
 marked the interruption with a speaker label (``\texttt{[user interrupts: \ldots]}''), which
-reproduced the very turn boundary the policy exists to remove: on a 12-task probe it resumed
+reproduced the very turn boundary the policy exists to remove. On a 12-task probe it resumed
 without restating only 8/12 times, against 11/12 for a bare parenthetical. We adopted the
 parenthetical.
 
@@ -83,7 +83,7 @@ diverges from the chat-rendered prompt at the splice point, on every model famil
 
 This selection used the same model the policy is later evaluated on. The effect we report for
 it (\S\ref{sec:inline}) should therefore be read as an existence result, showing that splice
-format matters by a large margin in a direction a practitioner can act on, rather than as an
+format matters by a large margin in a direction a practitioner can act on. It is not an
 unbiased estimate of the best achievable gain. \citet{patients_cut_in} report comparable
 sensitivity to surface form in the clinical voice setting, including a marker that reduced
 recovery for one model, which is reason to expect format effects to be model-specific.

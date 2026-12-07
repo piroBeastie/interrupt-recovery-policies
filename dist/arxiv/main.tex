@@ -43,8 +43,8 @@ answer scores 86.2\% on its last turn and 32.6\% on what the user received, and 
 llama3.1:8b last-turn scoring makes it statistically indistinguishable from the best policy.
 Discarding part of the answer recovers little of the lost correctness while still withdrawing
 visible text; only discarding all of it reaches the highest pass rate observed. One
-inexpensive change helps: delivering the interruption inside the open assistant turn rather
-than as a new turn gains 19.4 and 31.7 points at no retraction cost. Keeping a visible
+inexpensive change helps. Delivering the interruption inside the open assistant turn instead
+of as a new turn gains 19.4 and 31.7 points at no retraction cost. Keeping a visible
 partial is costly when a constraint counts or measures the whole response, and much less so
 otherwise.
 \end{abstract}
@@ -65,7 +65,7 @@ All three models are open-weight, 4-bit quantised and 8B parameters or smaller, 
 through a single inference stack on one consumer GPU. We have no frontier model and no
 unquantised baseline, so we cannot say whether the re-emission behaviour or the size of the
 accounting gap persists at larger scale or under different serving software. The small-model
-baseline is additionally truncation-limited: it reached its 300-token generation cap on
+baseline is additionally truncation-limited. It reached its 300-token generation cap on
 4.1\% of interrupted rows, against 0.1\% and 0.5\% for the two larger models, and its absolute
 pass rates should be read with that in mind.
 
@@ -84,9 +84,9 @@ exact sentence-count constraint would be the direct test (\S\ref{sec:proselimit}
 
 The magnitude of the main result is an average over a task set in which 173 of 300 tasks
 carry an item count, and it moves substantially with that proportion. The two larger models
-also disagree about which constraints make a visible partial expensive: on qwen2.5:7b the
+also disagree about which constraints make a visible partial expensive. On qwen2.5:7b the
 effect is largely carried by the count constraint, while on llama3.1:8b it survives without
-one because the word limit binds. We report both rather than choosing between them, and a
+one because the word limit binds. We report both and do not choose between them, and a
 different task distribution would give different absolute numbers.
 
 Every interruption is delivered in one fixed surface form (``Wait, actually: \ldots''). Prior
@@ -103,19 +103,19 @@ The rule-based verifiers were validated by a single rater on 50 stratified respo
 agreement of 49/50. The rater worked from a rubric stating what each verifier checks, so this
 establishes that the verifiers implement the constraint semantics as specified, not that they
 agree with an unguided human reading. We have no inter-rater reliability estimate. The
-language verifier is a stopword heuristic rather than a trained detector, and the one
+language verifier is a stopword heuristic, not a trained detector, and the one
 disagreement found in validation was a defect in it.
 
-Token costs are computed by tokenising reconstructed prompts rather than read from the
-server, and the KV-reuse accounting assumes that the server retains the cached prefix across
-the interruption; it is a deterministic model of the cost rather than a measured one.
-Decoding is greedy with a fixed seed, but generation is not bit-reproducible across sessions:
-regenerating 20 rows produced identical text for 13 of them and identical pass/fail verdicts
+Token costs are computed by tokenising reconstructed prompts; they are not read from the
+server. The KV-reuse accounting assumes that the server retains the cached prefix across
+the interruption, so it is a deterministic model of the cost rather than a measurement of it.
+Decoding is greedy with a fixed seed, but generation is not bit-reproducible across sessions.
+Regenerating 20 rows produced identical text for 13 of them and identical pass/fail verdicts
 and failure labels for all 20. Anyone re-running the released code should expect the same
-tables rather than the same strings, and the released results files are the record of what
-was actually generated. Cut points and retraction costs are measured in whitespace words
-rather than model tokens, because the serving stack exposes no tokeniser; the approximation
-is deterministic but differs from true tokens by a small constant factor.
+tables, not the same strings, and the released results files are the record of what was
+actually generated. Cut points and retraction costs are measured in whitespace words rather than
+model tokens, because the serving stack exposes no tokeniser; the approximation is
+deterministic but differs from true tokens by a small constant factor.
 
 The tasks are synthetic and short, the setting is text only, and each interruption edits a
 single constraint. The voice setting, where withdrawn text has already been spoken and the

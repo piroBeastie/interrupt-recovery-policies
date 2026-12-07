@@ -304,15 +304,15 @@ def main():
     P(r"\subsection{The prose stratum}")
     P(r"\label{sec:appendix-prose}")
     P("")
-    P("{} additional tasks, seed {}, ids \\texttt{{p0000}}--\\texttt{{p{:04d}}}, answered as "
+    P("{} additional tasks, seed {}, ids \\texttt{{p0000}} to \\texttt{{p{:04d}}}, answered as "
       "prose rather than as a list so that the rewind unit is a completed clause. They are "
       "reported separately and never pooled with the list stratum.".format(
           len(prose), 20260927, len(prose) - 1))
     P("")
     P("Format instruction: \\emph{``%s''}" % esc(PROSE_FORMAT))
     P("")
-    P("The stratum carries {} of the seven axes ({}). Two are excluded by measurement rather "
-      "than by preference:".format(len(PROSE_AXES),
+    P("The stratum carries {} of the seven axes ({}). Two are excluded for measurement reasons, "
+      "not by preference:".format(len(PROSE_AXES),
                                    ", ".join(TYPE_LABEL.get(a, a) for a in PROSE_AXES)))
     P("")
     P(r"\begin{description}\small")
@@ -468,7 +468,7 @@ def main():
         P(r"\label{sec:appendix-small}")
         P("")
         P("The policy table for \\texttt{qwen2.5:1.5b-instruct-q4\\_K\\_M}, on its own 89 "
-          "base-passing tasks. It is a capability check rather than a third measurement of "
+          "base-passing tasks. It is a capability check, not a third measurement of "
           "equal standing: this run used \\texttt{num\\_predict} 300 and hit that cap on "
           "4.1\\% of interrupted rows, against 0.1\\% and 0.5\\% for the larger models.")
         P("")
@@ -534,7 +534,7 @@ def main():
     P("\\texttt{continue-inline} is the one policy that does not use the chat API, so its "
       "prompt is built by hand. Twice, that hand-built prompt failed to reproduce something "
       "the chat API had been sending, and in each case the policy differed from "
-      "\\texttt{continue-turn} in two ways rather than one.")
+      "\\texttt{continue-turn} in two ways, not one.")
     P("")
     P("On qwen2.5:7b the raw prompt omitted the system block the chat API injects "
       "from the model file, a 21-token difference. On llama3.1:8b it omitted the "
@@ -566,7 +566,7 @@ def main():
     P("")
     P("Both confounded runs are retained in the release, as \\texttt{*\\_NOSYS.jsonl} and "
       "\\texttt{*\\_NOBOS.jsonl}, and neither is ever loaded by the analysis script. What now "
-      "guards against a third instance is a property test rather than a string comparison: it "
+      "guards against a third instance is a property test, not a string comparison: it "
       "tokenises the raw prompt and the chat-rendered prompt for the same task and requires "
       "the first differing index to be the splice point, on every model family.")
 
@@ -578,7 +578,7 @@ def main():
     P("The hypothesis set was recorded before any outcome was computed from the 7B run. Two "
       "versions exist: v1 at 2026-09-20 18:57:15 +0530, and v2 at 2026-09-20 19:49:48 +0530, "
       "which replaced it after a reviewer revised the hypotheses. v1 is retained unedited in "
-      "\\texttt{DECISIONS.md} rather than overwritten.")
+      "\\texttt{DECISIONS.md} and was not overwritten.")
     P("")
     P("At the moment v2 was recorded, the qwen2.5:7b results file held 9{,}072 of 16{,}500 "
       "rows. The only computations that had been run against it were row counts, cell "

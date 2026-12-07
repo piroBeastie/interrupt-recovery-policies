@@ -2,59 +2,59 @@
 \label{sec:intro}
 
 Consider a user who is reading a generated answer as it streams and who, partway through,
-adds a requirement, for example that the list contain four items rather than five. Part of
-the text already on screen no longer satisfies the request, and the system must decide what
+adds a requirement, for example that the list contain four items instead of five. Part of
+the text already on screen no longer satisfies the request, and the system has to decide what
 to do with it.
 
-Every deployed streaming system answers this question. Some continue from where they stopped,
-some discard the partial answer and start again, and some keep the text and append a
-correction. The choice is usually made in the transport layer or the interface, is rarely
-stated, and to our knowledge has not been compared against its alternatives. It is
-consequential: it determines whether the delivered answer is correct and how much displayed
-text is withdrawn from the user.
+Every deployed streaming system answers this question somehow. Some continue from where they
+stopped, some discard the partial answer and start again, and some keep the text and append
+a correction. The choice is usually made in the transport layer or the interface, it is
+rarely stated, and to our knowledge it has never been compared against its alternatives. Yet
+it decides whether the delivered answer is correct and how much displayed text is withdrawn
+from the user.
 
 We treat it as a design decision with alternatives and measure them. Seven recovery policies
 (three that keep the partial answer, two that withdraw part of it and two that withdraw all
 of it) are run over an identical grid of interrupted generations on three open-weight
 models. Responses are scored with rule-checkable constraints in the tradition of
 \citet{ifeval} and \citet{ifbench}, so that no judge model is asked to evaluate a response
-produced under the confusion being studied.
+produced under the very confusion being studied.
 
 Scoring an interrupted response forces a choice that single-turn evaluation never has to
 make. A single-turn benchmark checks one response against one instruction. Once a constraint
 can arrive mid-generation, the text the constraint applies to becomes a free parameter. The
-model's newest turn and the text the user received are different objects: the first is what a
-conventional benchmark records, the second is what the person is looking at. We score both,
+model's newest turn and the text the user received are different objects. The first is what
+a conventional benchmark records; the second is what the person is looking at. We score both,
 calling them the last turn and the effective response, and report the difference as
 $\Delta_{\mathrm{acc}}$.
 
 This difference is the paper's first result, and it is substantial. On qwen2.5:7b the naive
 policy, which keeps everything shown and lets the model continue in a new turn, scores 86.2\%
 on its last turn and 32.6\% on what the user received, a gap of 53.6 points; on llama3.1:8b
-the gap is 65.1 points. The mechanism is straightforward: the model restates the answer from
-the beginning, so its last turn is a correct answer in isolation while the delivered response
+the gap is 65.1 points. The mechanism is not subtle. The model restates the answer from the
+beginning, so its last turn is a correct answer in isolation while the delivered response
 contains the list twice and violates its own item count.
 
-The consequence is a failure of measurement rather than a change in ranking. Under last-turn
-scoring the difference between the naive policy and the ceiling on llama3.1:8b is $+1.2$
-points with a 95\% interval of [$-2.3$, $+4.9$], which is statistically indistinguishable
-from zero. An evaluation conducted under that rule would find no reason to prefer restarting,
-and would select a policy that delivers duplicated output on 96.4\% of the interruptions
-where an item count is in force. We pre-registered the stronger claim that the accounting
-rule reverses the ranking outright; it does not, and we report that outcome
-(\S\ref{sec:h0}). What replicates across models is that
-last-turn scoring shrinks a deficit of roughly sixty points to one of a few points, and on
-llama3.1:8b and the small-model baseline removes it from view entirely.
+This is more than a change in ranking; it is a failure of measurement. Under
+last-turn scoring the difference between the naive policy and the ceiling on llama3.1:8b is
+$+1.2$ points with a 95\% interval of [$-2.3$, $+4.9$], which is statistically
+indistinguishable from zero. An evaluation conducted under that rule would find no reason to
+prefer restarting, and would select a policy that delivers duplicated output on 96.4\% of the
+interruptions where an item count is in force. We had pre-registered the stronger claim that
+the accounting rule reverses the ranking outright. It does not, and we report that outcome
+(\S\ref{sec:h0}). What does replicate across models is that last-turn scoring shrinks a
+deficit of roughly sixty points to one of a few points, and on llama3.1:8b and the
+small-model baseline removes it from view entirely.
 
-Partial retention does not approach the ceiling. Pooling every interrupted generation and
-binning by how much of the shown text was actually withdrawn, correctness is nearly flat from
-zero retraction up to 95\% and rises by roughly fifty points only when retraction is
+Partial retention does not approach the ceiling. When every interrupted generation is pooled
+and binned by how much of the shown text was actually withdrawn, correctness is nearly flat
+from zero retraction up to 95\% and rises by roughly fifty points only when retraction is
 essentially total. Withdrawing some of the answer therefore costs the user visible text while
 recovering little of the lost correctness, and the step survives controls for interruption
 depth and for restart-style re-prompting (\S\ref{sec:mechanism}).
 
-One inexpensive intervention works, and it concerns format rather than instruction. Splicing
-the interruption inside the open assistant turn, rather than delivering it as a new user turn,
+One inexpensive intervention works, and it is a matter of format rather than instruction. Splicing the
+interruption inside the open assistant turn, instead of delivering it as a new user turn,
 gains $+19.4$ points [$+16.2$, $+22.6$] on qwen2.5:7b and $+31.7$ points [$+28.1$, $+35.4$] on
 llama3.1:8b, at zero retraction cost and, under key-value (KV) cache reuse accounting, the
 lowest token cost of any policy on both models. Instructing the model not to repeat itself
@@ -65,17 +65,17 @@ boundary roughly halves it.
 Our contributions are as follows.
 \begin{itemize}
   \item We make the accounting question explicit and measure it. Scoring what the user
-        received rather than what the model last produced changes the apparent quality of the
+        received instead of what the model last produced changes the apparent quality of the
         naive policy by more than fifty points on both models, and can make it statistically
         indistinguishable from the ceiling (\S\ref{sec:accounting}, \S\ref{sec:h0}).
   \item We present the first comparison of recovery policies under a common correctness
-        measure: seven policies, three models and 64{,}900 generations, with every cell gated
-        for completeness (\S\ref{sec:results}).
-  \item We identify a mechanism and a negative result within it: re-emission requires a
-        surviving prefix and a turn boundary together, neither alone accounts for it, and our
+        measure, covering seven policies, three models and 64{,}900 generations, with every
+        cell gated for completeness (\S\ref{sec:results}).
+  \item We identify a mechanism and a negative result within it. Re-emission requires a
+        surviving prefix and a turn boundary together; neither alone accounts for it, and our
         own splice-format result falsifies the simpler single-factor account
         (\S\ref{sec:mechanism}).
-  \item We test a scope condition rather than assuming one. The effect is large when a
+  \item We test a scope condition rather than assume one. The effect is large when a
         constraint counts or measures the whole response and small otherwise, and a prose
         stratum with a different rewind unit shows that this depends on constraint
         sensitivity, not on response format (\S\ref{sec:prose}).
